@@ -3,44 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ARRAKIS: Spice Dominion — 16:9 4X Stratégia</title>
+<title>ARRAKIS: Spice Dominion v2.0 — 16:9 4X Stratégia</title>
 <style>
   :root {
-    --bg-outer: #0b0806;
-    --panel-bg: rgba(18, 13, 10, 0.90);
-    --panel-bg-solid: #15100c;
+    --bg-outer: #080604;
+    --panel-bg: rgba(18, 13, 9, 0.92);
     --border-gold: #8c6633;
-    --border-bright: #d4a459;
-    --text-main: #efe2cc;
+    --border-bright: #d9aa5b;
+    --text-main: #f0e3cc;
     --text-muted: #a69276;
     --atreides: #2ecc71;
-    --atreides-dim: #1d6b3e;
+    --atreides-dim: #1c6b3d;
     --harkonnen: #e74c3c;
+    --fremen: #38bdf8;
     --spice: #d966ff;
     --solari: #f1c40f;
-    --plascrete: #95a5a6;
     --water: #38bdf8;
     --authority: #f39c12;
     --danger: #ff4757;
   }
 
-  * {
-    box-sizing: border-box;
-    user-select: none;
-    margin: 0;
-    padding: 0;
-  }
+  * { box-sizing: border-box; user-select: none; margin: 0; padding: 0; }
 
   html, body {
-    width: 100%;
-    height: 100%;
+    width: 100%; height: 100%;
     background: var(--bg-outer);
     color: var(--text-main);
     font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
     overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: flex; align-items: center; justify-content: center;
   }
 
   /* Szigorú 16:9 asztali játéktér */
@@ -49,70 +40,44 @@
     width: min(100vw, calc(100vh * 16 / 9));
     height: min(100vh, calc(100vw * 9 / 16));
     aspect-ratio: 16 / 9;
-    background: #2b1d12;
-    box-shadow: 0 0 60px rgba(0, 0, 0, 0.95), 0 0 0 1px #4d371c;
+    background: #22160d;
+    box-shadow: 0 0 70px rgba(0,0,0,0.95), 0 0 0 1px #523a1d;
     overflow: hidden;
   }
 
   #gameCanvas {
-    width: 100%;
-    height: 100%;
+    width: 100%; height: 100%;
     display: block;
     cursor: crosshair;
   }
 
   /* Felső erőforrás sáv */
   #topbar {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 6.2%;
-    min-height: 44px;
-    background: linear-gradient(180deg, rgba(16, 11, 8, 0.96), rgba(22, 16, 11, 0.88));
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 6%; min-height: 44px;
+    background: linear-gradient(180deg, rgba(14,10,7,0.97), rgba(22,16,11,0.9));
     border-bottom: 1px solid var(--border-gold);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 14px;
-    gap: 10px;
-    z-index: 10;
-    font-size: clamp(11px, 0.9vw, 14px);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 10px; gap: 8px;
+    z-index: 12;
+    font-size: clamp(10.5px, 0.85vw, 13.5px);
   }
 
-  .res-group {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+  .res-group, .mid-status, .time-controls {
+    display: flex; align-items: center; gap: 7px;
   }
 
   .res-item {
-    display: flex;
-    align-items: baseline;
-    gap: 5px;
-    padding: 3px 8px;
-    background: rgba(255, 235, 200, 0.04);
-    border: 1px solid rgba(140, 102, 51, 0.35);
+    display: flex; align-items: baseline; gap: 4px;
+    padding: 2px 7px;
+    background: rgba(255,235,200,0.04);
+    border: 1px solid rgba(140,102,51,0.35);
     border-radius: 3px;
   }
 
-  .res-label {
-    font-size: 0.82em;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-
-  .res-val {
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .res-rate {
-    font-size: 0.8em;
-    opacity: 0.85;
-    font-variant-numeric: tabular-nums;
-  }
+  .res-label { font-size: 0.78em; color: var(--text-muted); text-transform: uppercase; }
+  .res-val { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .res-rate { font-size: 0.78em; opacity: 0.85; font-variant-numeric: tabular-nums; }
 
   .c-solari { color: var(--solari); }
   .c-plascrete { color: #cfd8dc; }
@@ -122,147 +87,76 @@
   .c-cp { color: #a3e635; }
   .c-danger { color: var(--danger) !important; }
 
-  /* Hegemónia és Adó közép blokk */
-  .mid-status {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
-
   .heg-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    width: clamp(150px, 14vw, 220px);
+    display: flex; flex-direction: column; gap: 2px;
+    width: clamp(135px, 12.5vw, 200px);
   }
 
-  .heg-labels {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.78em;
-    font-weight: 600;
-  }
+  .heg-labels { display: flex; justify-content: space-between; font-size: 0.76em; font-weight: 700; }
 
   .heg-track {
-    height: 7px;
-    background: #231a14;
-    border: 1px solid var(--border-gold);
-    border-radius: 2px;
-    position: relative;
-    overflow: hidden;
+    height: 7px; background: #231a14;
+    border: 1px solid var(--border-gold); border-radius: 2px;
+    position: relative; overflow: hidden;
   }
 
-  .heg-fill-p {
-    position: absolute;
-    left: 0; top: 0; bottom: 0;
-    background: linear-gradient(90deg, #1b7a43, #2ecc71);
-    transition: width 0.25s;
-  }
-
-  .heg-fill-ai {
-    position: absolute;
-    right: 0; top: 0; bottom: 0;
-    background: linear-gradient(270deg, #9b2226, #e74c3c);
-    transition: width 0.25s;
-  }
+  .heg-fill-p { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #1b7a43, #2ecc71); transition: width 0.25s; }
+  .heg-fill-ai { position: absolute; right: 0; top: 0; bottom: 0; background: linear-gradient(270deg, #9b2226, #e74c3c); transition: width 0.25s; }
 
   .tax-box {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 3px 10px;
-    background: rgba(217, 102, 255, 0.1);
-    border: 1px solid rgba(217, 102, 255, 0.45);
-    border-radius: 3px;
-    font-size: 0.85em;
+    display: flex; align-items: center; gap: 6px;
+    padding: 2px 8px;
+    background: rgba(217,102,255,0.1);
+    border: 1px solid rgba(217,102,255,0.45);
+    border-radius: 3px; font-size: 0.83em;
   }
 
-  /* Idővezérlők */
-  .time-controls {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .day-badge {
-    font-weight: 700;
-    color: var(--border-bright);
-    margin-right: 4px;
-    font-variant-numeric: tabular-nums;
-  }
+  .day-badge { font-weight: 700; color: var(--border-bright); font-variant-numeric: tabular-nums; }
 
   .btn-sm {
-    background: #241a12;
-    color: var(--text-main);
-    border: 1px solid var(--border-gold);
-    border-radius: 3px;
-    padding: 4px 8px;
-    font-size: 0.85em;
-    cursor: pointer;
+    background: #241a12; color: var(--text-main);
+    border: 1px solid var(--border-gold); border-radius: 3px;
+    padding: 3px 7px; font-size: 0.84em; cursor: pointer;
     transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
   }
+  .btn-sm:hover:not(:disabled) { background: #3b2a1c; border-color: var(--border-bright); }
+  .btn-sm.active { background: var(--border-gold); color: #120c08; font-weight: 700; }
+  .btn-sm:disabled { opacity: 0.4; cursor: not-allowed; }
 
-  .btn-sm:hover {
-    background: #38281b;
-    border-color: var(--border-bright);
+  .btn-tech {
+    background: linear-gradient(180deg, #214e6b, #153145);
+    border: 1px solid #38bdf8; color: #e0f7ff; font-weight: 700;
   }
+  .btn-tech:hover { background: #286285 !important; }
 
-  .btn-sm.active {
-    background: var(--border-gold);
-    color: #120c08;
-    font-weight: 700;
-  }
-
-  /* Riasztási sáv (Féregjelzés, Vihar, Támadás) */
+  /* Riasztási sáv */
   #alert-strip {
-    position: absolute;
-    top: 7.4%;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    gap: 8px;
-    z-index: 12;
-    pointer-events: none;
+    position: absolute; top: 7%; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 8px; z-index: 12; pointer-events: none;
   }
 
   .alert-pill {
     pointer-events: auto;
-    background: rgba(120, 20, 15, 0.92);
-    border: 1px solid #ff7675;
-    color: #fff;
-    padding: 5px 12px;
-    border-radius: 3px;
-    font-size: clamp(11px, 0.85vw, 13px);
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.6);
-    animation: pulseAlert 1s infinite alternate;
+    background: rgba(125, 22, 16, 0.93);
+    border: 1px solid #ff7675; color: #fff;
+    padding: 4px 11px; border-radius: 3px;
+    font-size: clamp(11px, 0.82vw, 13px); font-weight: 700;
+    cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.6);
+    animation: pulseAlert 0.95s infinite alternate;
   }
+  .alert-pill.worm { background: rgba(155,78,12,0.95); border-color: #ffd166; }
+  .alert-pill.sietch { background: rgba(15,82,115,0.95); border-color: #38bdf8; animation: none; }
+  @keyframes pulseAlert { from { transform: scale(1); } to { transform: scale(1.03); } }
 
-  .alert-pill.worm {
-    background: rgba(155, 78, 12, 0.95);
-    border-color: #ffd166;
-    color: #fff8e7;
-  }
-
-  @keyframes pulseAlert {
-    from { transform: scale(1); }
-    to { transform: scale(1.03); }
-  }
-
-  /* Alsó HUD dokk — 3 oszlop */
+  /* Alsó 4-oszlopos HUD dokk */
   #bottom-hud {
-    position: absolute;
-    left: 10px;
-    right: 10px;
-    bottom: 10px;
-    height: 23.5%;
-    min-height: 158px;
+    position: absolute; left: 8px; right: 8px; bottom: 8px;
+    height: 25%; min-height: 170px;
     display: grid;
-    grid-template-columns: 35% 37% 28%;
-    gap: 10px;
-    z-index: 10;
-    pointer-events: none;
+    grid-template-columns: 32% 31% 17.5% 19.5%;
+    gap: 8px;
+    z-index: 10; pointer-events: none;
   }
 
   .hud-panel {
@@ -270,279 +164,235 @@
     background: var(--panel-bg);
     border: 1px solid var(--border-gold);
     border-radius: 4px;
-    padding: 9px 11px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+    padding: 7px 9px;
+    display: flex; flex-direction: column; gap: 5px;
     overflow: hidden;
-    backdrop-filter: blur(4px);
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.65);
-    font-size: clamp(10.5px, 0.82vw, 13px);
+    backdrop-filter: blur(5px);
+    box-shadow: 0 6px 24px rgba(0,0,0,0.7);
+    font-size: clamp(10px, 0.78vw, 12.5px);
   }
 
   .panel-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-bottom: 1px solid rgba(140, 102, 51, 0.45);
-    padding-bottom: 4px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid rgba(140,102,51,0.45);
+    padding-bottom: 3px; gap: 6px;
   }
 
   .panel-title {
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.7px;
-    color: var(--border-bright);
-    font-size: 1.02em;
+    font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.6px; color: var(--border-bright);
+    font-size: 0.98em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
 
   .owner-tag {
-    font-size: 0.82em;
-    font-weight: 700;
-    padding: 1px 7px;
-    border-radius: 2px;
-    text-transform: uppercase;
+    font-size: 0.78em; font-weight: 700;
+    padding: 1px 6px; border-radius: 2px; text-transform: uppercase; white-space: nowrap;
   }
-
-  .owner-player { background: rgba(46, 204, 113, 0.2); color: #58e68d; border: 1px solid #2ecc71; }
-  .owner-ai { background: rgba(231, 76, 60, 0.2); color: #ff7b6b; border: 1px solid #e74c3c; }
-  .owner-neutral { background: rgba(200, 175, 135, 0.15); color: #d8c3a5; border: 1px solid #8c785c; }
+  .owner-player { background: rgba(46,204,113,0.2); color: #58e68d; border: 1px solid #2ecc71; }
+  .owner-ai { background: rgba(231,76,60,0.2); color: #ff7b6b; border: 1px solid #e74c3c; }
+  .owner-neutral { background: rgba(200,175,135,0.15); color: #d8c3a5; border: 1px solid #8c785c; }
+  .owner-unknown { background: rgba(90,80,70,0.25); color: #aaa; border: 1px solid #666; }
 
   .reg-meta {
-    display: flex;
-    justify-content: space-between;
-    color: var(--text-muted);
-    font-size: 0.88em;
+    display: flex; justify-content: space-between;
+    color: var(--text-muted); font-size: 0.86em; gap: 6px;
   }
 
   .building-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 5px;
-    margin-top: 2px;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
   }
 
   .b-btn {
-    background: rgba(38, 28, 20, 0.95);
-    border: 1px solid rgba(140, 102, 51, 0.55);
-    color: var(--text-main);
-    border-radius: 3px;
-    padding: 4px 5px;
-    text-align: left;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    font-size: 0.84em;
-    transition: border-color 0.15s, background 0.15s;
+    background: rgba(38,28,20,0.95);
+    border: 1px solid rgba(140,102,51,0.55);
+    color: var(--text-main); border-radius: 3px;
+    padding: 3px 5px; text-align: left; cursor: pointer;
+    display: flex; flex-direction: column; gap: 1px;
+    font-size: 0.82em; transition: border-color 0.15s, background 0.15s;
+  }
+  .b-btn:hover:not(:disabled) { border-color: var(--border-bright); background: #36261a; }
+  .b-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .b-btn.built { border-color: #2ecc71; background: rgba(34,107,63,0.28); opacity: 1; }
+  .b-btn.fremen-btn { border-color: #38bdf8; background: rgba(15,76,117,0.35); }
+  .b-name { font-weight: 700; color: #f6e7cf; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .b-cost { font-size: 0.84em; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .sub-bar {
+    display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
   }
 
-  .b-btn:hover:not(:disabled) {
-    border-color: var(--border-bright);
-    background: #332418;
-  }
-
-  .b-btn:disabled {
-    opacity: 0.42;
-    cursor: not-allowed;
-  }
-
-  .b-btn.built {
-    border-color: #2ecc71;
-    background: rgba(34, 107, 63, 0.28);
-    opacity: 1;
-  }
-
-  .b-name { font-weight: 700; color: #f6e7cf; }
-  .b-cost { font-size: 0.86em; color: var(--text-muted); }
-
-  .action-row {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    margin-top: auto;
-  }
+  .action-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: auto; align-items: center; }
 
   .btn-primary {
     background: linear-gradient(180deg, #a67638, #755122);
-    border: 1px solid var(--border-bright);
-    color: #fff8eb;
-    font-weight: 700;
-    padding: 5px 10px;
-    border-radius: 3px;
-    cursor: pointer;
-    font-size: 0.88em;
+    border: 1px solid var(--border-bright); color: #fff8eb;
+    font-weight: 700; padding: 4px 9px; border-radius: 3px;
+    cursor: pointer; font-size: 0.86em;
   }
-
-  .btn-primary:hover:not(:disabled) {
-    filter: brightness(1.15);
-  }
-
-  .btn-primary:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.15); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
 
   .btn-warn {
     background: linear-gradient(180deg, #b85c19, #7d3a0a);
-    border: 1px solid #ffb703;
-    color: #fff;
-    font-weight: 700;
-    padding: 4px 9px;
-    border-radius: 3px;
-    cursor: pointer;
-    font-size: 0.84em;
+    border: 1px solid #ffb703; color: #fff;
+    font-weight: 700; padding: 3px 8px; border-radius: 3px;
+    cursor: pointer; font-size: 0.82em;
   }
 
-  /* Középső panel: Sereg + CHOAM */
+  .btn-fremen {
+    background: linear-gradient(180deg, #1b6ca8, #114369);
+    border: 1px solid #38bdf8; color: #e8f8ff;
+    font-weight: 700; padding: 3px 8px; border-radius: 3px;
+    cursor: pointer; font-size: 0.82em;
+  }
+  .btn-fremen:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* CHOAM + Sereg panel */
   .choam-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(217, 102, 255, 0.07);
-    border: 1px solid rgba(217, 102, 255, 0.3);
-    padding: 4px 8px;
-    border-radius: 3px;
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(217,102,255,0.07);
+    border: 1px solid rgba(217,102,255,0.3);
+    padding: 3px 7px; border-radius: 3px; font-size: 0.86em;
   }
-
-  .choam-row input[type="range"] {
-    flex: 1;
-    accent-color: #d966ff;
-    cursor: pointer;
-  }
+  .choam-row input[type="range"] { flex: 1; accent-color: #d966ff; cursor: pointer; }
 
   .unit-strip {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    min-height: 44px;
-    align-items: center;
+    display: flex; gap: 5px; overflow-x: auto;
+    min-height: 44px; align-items: center;
   }
 
   .unit-card {
     flex: 0 0 auto;
-    background: rgba(34, 26, 20, 0.95);
+    background: rgba(34,26,20,0.95);
     border: 1px solid var(--atreides-dim);
-    border-radius: 3px;
-    padding: 4px 7px;
-    min-width: 96px;
-    cursor: pointer;
+    border-radius: 3px; padding: 3px 6px; min-width: 88px; cursor: pointer;
   }
-
-  .unit-card:hover { border-color: var(--atreides); }
-  .unit-card-title { font-weight: 700; font-size: 0.86em; display: flex; justify-content: space-between; }
-  .mini-bar { height: 4px; background: #2a2018; border-radius: 2px; margin-top: 3px; overflow: hidden; }
+  .unit-card.orni { border-color: #38bdf8; }
+  .unit-card.fremen { border-color: #00d2d3; }
+  .unit-card:hover { border-color: var(--border-bright); }
+  .unit-card-title { font-weight: 700; font-size: 0.84em; display: flex; justify-content: space-between; gap: 4px; }
+  .mini-bar { height: 3.5px; background: #2a2018; border-radius: 2px; margin-top: 2px; overflow: hidden; }
   .mini-hp { height: 100%; background: #2ecc71; }
   .mini-sup { height: 100%; background: #38bdf8; }
 
   .recruit-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    margin-top: auto;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 4px; margin-top: auto;
   }
+  .recruit-row.five { grid-template-columns: repeat(5, 1fr); }
 
-  /* Jobb panel: Eseménynapló */
+  /* Napló */
   #event-log {
-    flex: 1;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding-right: 4px;
-    font-size: 0.88em;
+    flex: 1; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 3px;
+    padding-right: 3px; font-size: 0.84em;
   }
-
   .log-entry {
-    padding: 3px 6px;
-    background: rgba(255, 255, 255, 0.03);
+    padding: 2px 5px; background: rgba(255,255,255,0.03);
     border-left: 2px solid var(--border-gold);
-    cursor: pointer;
-    line-height: 1.25;
+    cursor: pointer; line-height: 1.25;
   }
-
-  .log-entry:hover { background: rgba(255, 255, 255, 0.08); }
+  .log-entry:hover { background: rgba(255,255,255,0.08); }
   .log-entry.warn { border-left-color: #ff9f43; color: #ffe0b2; }
   .log-entry.danger { border-left-color: #ff4757; color: #ffc2c7; }
   .log-entry.good { border-left-color: #2ecc71; color: #c8f7dc; }
+  .log-entry.info { border-left-color: #38bdf8; color: #ccf0ff; }
+
+  /* Minitérkép panel */
+  .minimap-wrap {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    background: #100b07; border: 1px solid rgba(140,102,51,0.55);
+    border-radius: 3px; overflow: hidden; position: relative;
+  }
+  #minimapCanvas {
+    width: 100%; height: 100%; display: block; cursor: pointer;
+  }
 
   .shortcut-hint {
-    font-size: 0.78em;
-    color: var(--text-muted);
-    border-top: 1px solid rgba(140, 102, 51, 0.3);
-    padding-top: 3px;
+    font-size: 0.74em; color: var(--text-muted);
+    display: flex; justify-content: space-between;
   }
 
-  /* Modális ablakok (Start / Győzelem) */
+  /* Modális ablakok (Start, Tech-fa, Végjáték) */
   .modal-backdrop {
-    position: absolute;
-    inset: 0;
-    background: rgba(9, 6, 4, 0.84);
+    position: absolute; inset: 0;
+    background: rgba(8,5,3,0.85);
     backdrop-filter: blur(6px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: flex; align-items: center; justify-content: center;
     z-index: 30;
   }
-
   .modal-backdrop.hidden { display: none; }
 
   .modal-card {
-    width: min(640px, 84%);
-    background: linear-gradient(180deg, #1e150e, #120c08);
+    width: min(740px, 88%);
+    max-height: 88%;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #1f150e, #120c08);
     border: 2px solid var(--border-bright);
     border-radius: 6px;
-    padding: 26px 30px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+    padding: 20px 24px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.92);
+    display: flex; flex-direction: column; gap: 12px;
   }
+  .modal-card.wide { width: min(980px, 92%); }
 
   .modal-title {
-    font-size: 1.9em;
-    letter-spacing: 3px;
-    color: var(--border-bright);
-    text-transform: uppercase;
-    text-align: center;
+    font-size: clamp(18px, 1.8vw, 28px);
+    letter-spacing: 2.5px; color: var(--border-bright);
+    text-transform: uppercase; text-align: center;
   }
-
-  .modal-sub {
-    text-align: center;
-    color: var(--text-muted);
-    font-size: 0.95em;
-    margin-top: -8px;
-  }
+  .modal-sub { text-align: center; color: var(--text-muted); font-size: 0.9em; margin-top: -6px; }
 
   .guide-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    font-size: 0.88em;
-    line-height: 1.4;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 9px;
+    font-size: 0.84em; line-height: 1.38;
   }
-
   .guide-box {
-    background: rgba(255, 230, 190, 0.04);
-    border: 1px solid rgba(140, 102, 51, 0.45);
-    padding: 10px;
-    border-radius: 4px;
+    background: rgba(255,230,190,0.04);
+    border: 1px solid rgba(140,102,51,0.45);
+    padding: 9px; border-radius: 4px;
   }
+  .guide-box strong { color: var(--border-bright); display: block; margin-bottom: 2px; }
 
-  .guide-box strong { color: var(--border-bright); display: block; margin-bottom: 3px; }
+  .modal-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .btn-big { padding: 9px 20px; font-size: 0.95em; letter-spacing: 0.8px; text-transform: uppercase; }
 
-  .modal-actions {
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-    margin-top: 6px;
+  /* Tech-fa rács */
+  .tech-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
   }
+  .tech-col {
+    background: rgba(255,235,205,0.03);
+    border: 1px solid rgba(140,102,51,0.4);
+    border-radius: 4px; padding: 8px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .tech-col-title {
+    text-align: center; font-weight: 700; font-size: 0.9em;
+    text-transform: uppercase; padding-bottom: 5px;
+    border-bottom: 1px solid rgba(140,102,51,0.4);
+  }
+  .tech-node {
+    background: rgba(34,24,17,0.95);
+    border: 1px solid rgba(140,102,51,0.55);
+    border-radius: 4px; padding: 8px;
+    cursor: pointer; text-align: left; color: var(--text-main);
+    display: flex; flex-direction: column; gap: 4px;
+    transition: border-color 0.15s, transform 0.1s;
+  }
+  .tech-node:hover:not(:disabled) { border-color: var(--border-bright); transform: translateY(-1px); }
+  .tech-node:disabled { opacity: 0.45; cursor: not-allowed; }
+  .tech-node.done { border-color: #2ecc71; background: rgba(34,115,66,0.3); opacity: 1; }
+  .tech-node.active { border-color: #38bdf8; background: rgba(25,85,125,0.38); opacity: 1; }
+  .tech-node-name { font-weight: 700; font-size: 0.88em; color: #fff2d6; }
+  .tech-node-desc { font-size: 0.78em; color: #cbb99e; line-height: 1.3; }
+  .tech-node-meta { font-size: 0.75em; color: #38bdf8; font-weight: 600; margin-top: 2px; }
 
-  .btn-big {
-    padding: 10px 24px;
-    font-size: 1em;
-    letter-spacing: 1px;
-    text-transform: uppercase;
+  #end-chart {
+    width: 100%; height: 190px;
+    background: #120c08; border: 1px solid var(--border-gold);
+    border-radius: 4px; display: block;
   }
 
   ::-webkit-scrollbar { width: 5px; height: 5px; }
@@ -557,31 +407,31 @@
   <!-- Felső erőforrás sáv -->
   <div id="topbar">
     <div class="res-group">
-      <div class="res-item" title="Solari: pénznem toborzáshoz és fenntartáshoz">
+      <div class="res-item" title="Solari: pénznem toborzáshoz, milíciához és fenntartáshoz">
         <span class="res-label">Solari</span>
-        <span class="res-val c-solari" id="res-solari">600</span>
-        <span class="res-rate c-solari" id="rate-solari">+25</span>
+        <span class="res-val c-solari" id="res-solari">620</span>
+        <span class="res-rate c-solari" id="rate-solari">+26</span>
       </div>
-      <div class="res-item" title="Plaszkrét: építkezéshez szükséges nyersanyag">
+      <div class="res-item" title="Plaszkrét: építkezéshez és fővárosi fejlesztésekhez">
         <span class="res-label">Plaszkrét</span>
-        <span class="res-val c-plascrete" id="res-plascrete">260</span>
+        <span class="res-val c-plascrete" id="res-plascrete">280</span>
         <span class="res-rate c-plascrete" id="rate-plascrete">+12</span>
       </div>
-      <div class="res-item" title="Fűszer: Császári adóhoz vagy CHOAM eladáshoz">
+      <div class="res-item" title="Fűszer: Császári Fűszeradóhoz és CHOAM eladáshoz">
         <span class="res-label">Fűszer</span>
         <span class="res-val c-spice" id="res-spice">140</span>
         <span class="res-rate c-spice" id="rate-spice">+0</span>
       </div>
-      <div class="res-item" title="Szabad Víz: falvak és egységek fenntartása">
+      <div class="res-item" title="Szabad Víz: falvak, egységek és Fremen kereskedelem">
         <span class="res-label">Víz</span>
-        <span class="res-val c-water" id="res-water">12</span>
+        <span class="res-val c-water" id="res-water">14</span>
       </div>
-      <div class="res-item" title="Tekintély: semleges tartományok annektálása">
+      <div class="res-item" title="Tekintély: tartomány-annektálás és Fremen szövetség">
         <span class="res-label">Tekintély</span>
-        <span class="res-val c-auth" id="res-authority">110</span>
+        <span class="res-val c-auth" id="res-authority">115</span>
         <span class="res-rate c-auth" id="rate-authority">+7</span>
       </div>
-      <div class="res-item" title="Parancsnoki limit (egységek száma)">
+      <div class="res-item" title="Fősereg limit (a Falu Milícia nem számít bele)">
         <span class="res-label">Sereg</span>
         <span class="res-val c-cp" id="res-cp">2/6</span>
       </div>
@@ -599,82 +449,106 @@
         </div>
       </div>
 
-      <div class="tax-box" title="Császári Fűszeradó esedékessége">
-        <span>Fűszeradó: <strong class="c-spice" id="tax-amount">250</strong></span>
+      <div class="tax-box" title="Császári Fűszeradó">
+        <span>Adó: <strong class="c-spice" id="tax-amount">240</strong></span>
         <span style="color:var(--text-muted)">|</span>
-        <span>Hátra: <strong id="tax-timer">30 nap</strong></span>
+        <strong id="tax-timer">30n</strong>
       </div>
+
+      <button class="btn-sm btn-tech" id="btn-tech" title="Tech-fa megnyitása (T)">⚗ Tech-fa</button>
     </div>
 
     <div class="time-controls">
       <span class="day-badge" id="day-counter">1. nap</span>
-      <button class="btn-sm" id="btn-pause" title="Megállítás (Szóköz)">⏸</button>
+      <button class="btn-sm" id="btn-save" title="Játék mentése böngészőbe">💾</button>
+      <button class="btn-sm" id="btn-pause" title="Szünet (Szóköz)">⏸</button>
       <button class="btn-sm active" id="btn-spd1">1×</button>
       <button class="btn-sm" id="btn-spd2">2×</button>
       <button class="btn-sm" id="btn-spd3">3×</button>
-      <button class="btn-sm" id="btn-mute" title="Hang ki/be">🔊</button>
+      <button class="btn-sm" id="btn-mute" title="Hang és sivatagi szél ki/be">🔊</button>
     </div>
   </div>
 
-  <!-- Élő riasztások (Homokféreg, Vihar) -->
+  <!-- Riasztási sáv -->
   <div id="alert-strip"></div>
 
-  <!-- Alsó 3-paneles HUD -->
+  <!-- Alsó 4-paneles HUD -->
   <div id="bottom-hud">
-    <!-- Bal panel: Kiválasztott tartomány -->
-    <div class="hud-panel" id="panel-region">
+    <!-- 1. Bal panel: Tartomány / Főváros / Milícia / Sietch -->
+    <div class="hud-panel">
       <div class="panel-header">
         <span class="panel-title" id="reg-title">Arrakeen</span>
         <span class="owner-tag owner-player" id="reg-owner">Atreides-ház</span>
       </div>
       <div class="reg-meta">
-        <span id="reg-trait">Különlegesség: Főváros</span>
-        <span id="reg-stats">Helyőrség: 1500 HP</span>
+        <span id="reg-trait">Főváros</span>
+        <span id="reg-stats">Erőd: 1800 HP</span>
       </div>
-      <div id="harvester-controls"></div>
+      <div class="sub-bar" id="reg-special-controls"></div>
       <div class="building-grid" id="reg-buildings"></div>
       <div class="action-row" id="reg-actions"></div>
     </div>
 
-    <!-- Középső panel: CHOAM + Sereg + Toborzás -->
+    <!-- 2. Középső panel: CHOAM + Sereg + Toborzás -->
     <div class="hud-panel">
       <div class="panel-header">
-        <span class="panel-title">Haderő és CHOAM Fűszerelosztás</span>
-        <span style="font-size:0.86em; color:#e082ff">Árfolyam: <strong id="choam-rate">2.1</strong> Solari/Fűszer</span>
+        <span class="panel-title">Haderő, Ornitopterek és CHOAM</span>
+        <span style="font-size:0.84em; color:#e082ff">Ár: <strong id="choam-rate">2.10</strong> Sol</span>
       </div>
       <div class="choam-row">
-        <span style="font-size:0.82em; color:#e082ff; white-space:nowrap">Adókészlet</span>
+        <span style="color:#e082ff; white-space:nowrap">Adó</span>
         <input type="range" id="choam-slider" min="0" max="100" step="10" value="40" />
-        <span style="font-size:0.82em; color:#f1c40f; white-space:nowrap">CHOAM eladás (<span id="choam-pct">40%</span>)</span>
+        <span style="color:#f1c40f; white-space:nowrap">CHOAM (<span id="choam-pct">40%</span>)</span>
       </div>
-      <div class="unit-strip" id="selected-units-box">
-        <span style="color:var(--text-muted); font-size:0.88em">Kattints vagy húzz keretet egységekre a kijelöléshez. Jobb klikk: mozgás / támadás.</span>
-      </div>
+      <div class="unit-strip" id="selected-units-box"></div>
       <div class="recruit-row" id="recruit-bar">
         <button class="b-btn" id="rec-trooper">
-          <span class="b-name">+ Gyalogos (Trooper)</span>
-          <span class="b-cost">90 Solari · 1 Víz · Közelharc</span>
+          <span class="b-name">+ Gyalogos</span>
+          <span class="b-cost">90 Sol · 1 Víz</span>
         </button>
         <button class="b-btn" id="rec-marksman">
-          <span class="b-name">+ Mesterlövész</span>
-          <span class="b-cost">120 Solari · 1 Víz · Távolsági</span>
+          <span class="b-name">+ Lövész</span>
+          <span class="b-cost">120 Sol · 1 Víz</span>
         </button>
         <button class="b-btn" id="rec-vanguard">
-          <span class="b-name">+ Nehézgárda</span>
-          <span class="b-cost">160 Solari · 1 Víz · Páncélozott</span>
+          <span class="b-name">+ Gárda</span>
+          <span class="b-cost">160 Sol · 1 Víz</span>
+        </button>
+        <button class="b-btn" id="rec-orni" style="border-color:#38bdf8">
+          <span class="b-name">+ Ornitopter</span>
+          <span class="b-cost" id="orni-cost-lbl">100 Sol (1/2)</span>
+        </button>
+        <button class="b-btn fremen-btn" id="rec-fedaykin" style="display:none">
+          <span class="b-name">+ Fedaykin</span>
+          <span class="b-cost">145 Sol · Elit</span>
         </button>
       </div>
     </div>
 
-    <!-- Jobb panel: Jelentések -->
+    <!-- 3. Napló -->
     <div class="hud-panel">
       <div class="panel-header">
-        <span class="panel-title">Arrakis Jelentések</span>
-        <button class="btn-sm" id="btn-sel-all" title="Összes egység kijelölése (A)">Összes (A)</button>
+        <span class="panel-title">Jelentések</span>
+        <div style="display:flex; gap:4px;">
+          <button class="btn-sm" id="btn-sel-all" title="Harci egységek (A)">Sereg</button>
+          <button class="btn-sm" id="btn-sel-orni" title="Ornitopterek (O)">Orni</button>
+        </div>
       </div>
       <div id="event-log"></div>
+    </div>
+
+    <!-- 4. Interaktív Minitérkép -->
+    <div class="hud-panel">
+      <div class="panel-header">
+        <span class="panel-title">Arrakis Radar</span>
+        <span style="font-size:0.8em; color:var(--text-muted)" id="zoom-lbl">100%</span>
+      </div>
+      <div class="minimap-wrap">
+        <canvas id="minimapCanvas" width="320" height="180"></canvas>
+      </div>
       <div class="shortcut-hint">
-        Bal klikk / keret: kijelölés · Jobb klikk: parancs · <strong>R</strong>: betakarítók mentése · <strong>Szóköz</strong>: szünet
+        <span>WASD/Görgő: kamera</span>
+        <span><b>T</b> Tech · <b>R</b> Mentés · <b>H</b> Bázis</span>
       </div>
     </div>
   </div>
@@ -682,39 +556,55 @@
   <!-- Kezdőképernyő -->
   <div class="modal-backdrop" id="start-modal">
     <div class="modal-card">
-      <div class="modal-title">ARRAKIS: SPICE DOMINION</div>
-      <div class="modal-sub">Asztali 16:9 4X Valós Idejű Stratégia — Atreides-ház vs. Harkonnen-ház</div>
+      <div class="modal-title">ARRAKIS: SPICE DOMINION v2.0</div>
+      <div class="modal-sub">Asztali 16:9 4X Valós Idejű Stratégia — 20 Tartományos Sivatag</div>
       <div class="guide-grid">
         <div class="guide-box">
-          <strong>1. Terjeszkedés és Harc</strong>
-          Jelöld ki az egységeidet bal klikkel vagy keret húzásával, majd <b>jobb klikkel</b> küldd őket semleges falvak megtisztítására. Tisztítás után <b>Tekintélyért annektálhatod</b> a tartományt.
+          <strong>1. Köd (Fog of War) és Ornitopterek</strong>
+          A sivatag kezdetben ismeretlen. Küldd ki az <b>Ornitopteredet</b> (<b>O</b> gomb vagy Automata felderítés), hogy feltárd a fűszermezőket, ellenségeket és a 3 <b>Rejtett Sietch-et</b>!
         </div>
         <div class="guide-box">
-          <strong>2. Fűszer és Homokférgek</strong>
-          Építs <b>Fűszerfinomítót</b> a lila fűszermezőkre. Ha <b>Féregjelzés</b> jelenik meg, hívd vissza a betakarítót (<b>R</b> gomb), különben Shai-Hulud elnyeli!
+          <strong>2. Tech-fa és Fővárosi Fejlesztések</strong>
+          Nyisd meg a <b>Tech-fát (T)</b>, hogy 4 ágon fejlessz! <b>Arrakeenben</b> 3 különleges főépületet (Akadémia, CHOAM Fiók, Űrkikötő) húzhatsz fel.
         </div>
         <div class="guide-box">
-          <strong>3. CHOAM és Fűszeradó</strong>
-          30 naponta fizesd meg a Császári Fűszeradót (+1500 Hegemónia). A csúszkával a felesleget azonnal Solarira válthatod.
+          <strong>3. Falu Milícia és Fremen Diplomácia</strong>
+          Minden saját faludba felvehetsz max. <b>3 Helyi Milíciát</b> (nem foglal Sereg limitet). A felfedezett Sietch-ekkel köss <b>Fremen szövetséget</b> a Fedaykin egységekért!
         </div>
         <div class="guide-box">
-          <strong>4. Győzelmi feltételek</strong>
-          Érj el elsőként <b>20 000 Hegemónia</b> pontot, vagy semmisítsd meg a Harkonnen fővárost (<b>Carthag</b>) északkeleten!
+          <strong>4. Kamera, Mentés és Győzelem</strong>
+          <b>WASD / görgő / Minitérkép</b> a navigációhoz. A játék 5 naponta automatikusan ment. Nyerj <b>20 000 Hegemóniával</b> vagy <b>Carthag</b> lerombolásával!
         </div>
       </div>
       <div class="modal-actions">
-        <button class="btn-primary btn-big" id="start-normal">Indítás — Normál</button>
-        <button class="btn-warn btn-big" id="start-hard">Indítás — Nehéz (Harkonnen Roham)</button>
+        <button class="btn-primary btn-big" id="btn-continue" style="display:none; background:linear-gradient(180deg,#257a48,#154d2c); border-color:#58e68d">Mentett játék folytatása</button>
+        <button class="btn-primary btn-big" id="start-normal">Új hadjárat — Normál</button>
+        <button class="btn-warn btn-big" id="start-hard">Új hadjárat — Nehéz</button>
       </div>
     </div>
   </div>
 
-  <!-- Végjáték képernyő -->
+  <!-- Tech-fa Modális ablak -->
+  <div class="modal-backdrop hidden" id="tech-modal">
+    <div class="modal-card wide">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div class="modal-title" style="text-align:left; font-size:1.35em;">BIRODALMI FEJLESZTÉSI FA (TECH-FA)</div>
+          <div class="modal-sub" style="text-align:left; margin-top:2px;" id="tech-status-sub">Kutatási sebesség: 100% — Válassz egy technológiát!</div>
+        </div>
+        <button class="btn-primary" id="btn-close-tech">Bezárás (T / Esc)</button>
+      </div>
+      <div class="tech-grid" id="tech-grid"></div>
+    </div>
+  </div>
+
+  <!-- Végjáték képernyő grafikonnal -->
   <div class="modal-backdrop hidden" id="end-modal">
     <div class="modal-card">
       <div class="modal-title" id="end-title">GYŐZELEM</div>
-      <div class="modal-sub" id="end-desc">Az Atreides-ház uralja az Arrakist.</div>
+      <div class="modal-sub" id="end-desc"></div>
       <div class="guide-box" id="end-stats" style="text-align:center"></div>
+      <canvas id="end-chart" width="660" height="190"></canvas>
       <div class="modal-actions">
         <button class="btn-primary btn-big" id="btn-restart">Új hadjárat indítása</button>
       </div>
@@ -724,112 +614,211 @@
 
 <script>
 (() => {
-  const W = 1600, H = 900;
-  const DAY_SECONDS = 4.0;
+  // === KONSTANSOK ===
+  const CW = 1600, CH = 900;
+  const WORLD_W = 2400, WORLD_H = 1350;
+  const FOW_W = 96, FOW_H = 54;
+  const DAY_SECONDS = 4.2;
   const HEG_GOAL = 20000;
+  const SAVE_KEY = 'arrakis_spice_dominion_v2';
 
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
+  const miniCanvas = document.getElementById('minimapCanvas');
+  const miniCtx = miniCanvas.getContext('2d');
 
-  // --- Egyszerű szintetizált Web Audio hangeffektek (külső fájl nélkül) ---
+  // Offscreen FoW maszk
+  const fowCanvas = document.createElement('canvas');
+  fowCanvas.width = FOW_W;
+  fowCanvas.height = FOW_H;
+  const fowCtx = fowCanvas.getContext('2d');
+
+  // === AUDIO ÉS SIVATAGI SZÉL SZINTETIZÁTOR ===
   let audioCtx = null;
+  let windGain = null;
+  let windStarted = false;
   let muted = false;
-  function playTone(freq, dur, type = 'sine', vol = 0.08, slideTo = null) {
-    if (muted) return;
+
+  function ensureAudio() {
+    if (muted) return null;
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + dur);
-      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + dur);
-    } catch (_) {}
+      if (!windStarted) startDesertWind();
+      return audioCtx;
+    } catch (_) { return null; }
+  }
+
+  function startDesertWind() {
+    if (!audioCtx || windStarted) return;
+    windStarted = true;
+    const len = audioCtx.sampleRate * 3;
+    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) {
+      const white = Math.random() * 2 - 1;
+      last = (last + 0.03 * white) / 1.03; // lágy barna/rózsaszín sivatagi zaj
+      data[i] = last * 3.2;
+    }
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 340;
+    filter.Q.value = 1.6;
+
+    // Lassú LFO a szél süvítéséhez
+    const lfo = audioCtx.createOscillator();
+    const lfoGain = audioCtx.createGain();
+    lfo.frequency.value = 0.14;
+    lfoGain.gain.value = 140;
+    lfo.connect(lfoGain);
+    lfoGain.connect(filter.frequency);
+    lfo.start();
+
+    windGain = audioCtx.createGain();
+    windGain.gain.value = muted ? 0 : 0.055;
+
+    src.connect(filter);
+    filter.connect(windGain);
+    windGain.connect(audioCtx.destination);
+    src.start();
+  }
+
+  function playTone(freq, dur, type = 'sine', vol = 0.07, slideTo = null) {
+    const ac = ensureAudio();
+    if (!ac || muted) return;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ac.currentTime);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, ac.currentTime + dur);
+    gain.gain.setValueAtTime(vol, ac.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start();
+    osc.stop(ac.currentTime + dur);
   }
 
   const sfx = {
-    click: () => playTone(520, 0.06, 'triangle', 0.05, 420),
-    order: () => playTone(380, 0.09, 'sine', 0.06, 620),
-    build: () => playTone(160, 0.18, 'square', 0.06, 260),
-    annex: () => { playTone(330, 0.22, 'triangle', 0.08, 495); setTimeout(() => playTone(660, 0.28, 'triangle', 0.07), 110); },
-    worm: () => playTone(75, 0.75, 'sawtooth', 0.11, 38),
-    breach: () => playTone(58, 0.9, 'sawtooth', 0.15, 28),
-    shot: () => playTone(880, 0.04, 'sawtooth', 0.025, 240),
-    tax: () => { playTone(440, 0.2, 'sine', 0.08); setTimeout(() => playTone(554, 0.25, 'sine', 0.08), 130); }
+    click: () => playTone(510, 0.05, 'triangle', 0.045, 420),
+    order: () => playTone(380, 0.08, 'sine', 0.055, 620),
+    build: () => playTone(165, 0.16, 'square', 0.055, 260),
+    annex: () => { playTone(330, 0.2, 'triangle', 0.08, 495); setTimeout(() => playTone(660, 0.28, 'triangle', 0.07), 105); },
+    sietch: () => { playTone(523, 0.22, 'sine', 0.08); setTimeout(() => playTone(784, 0.35, 'sine', 0.07), 130); },
+    tech: () => { playTone(440, 0.16, 'triangle', 0.07); setTimeout(() => playTone(587, 0.16, 'triangle', 0.07), 100); setTimeout(() => playTone(880, 0.3, 'triangle', 0.08), 200); },
+    worm: () => playTone(72, 0.75, 'sawtooth', 0.11, 36),
+    breach: () => playTone(56, 0.9, 'sawtooth', 0.14, 26),
+    shot: () => playTone(860, 0.035, 'sawtooth', 0.02, 240),
+    tax: () => { playTone(440, 0.18, 'sine', 0.075); setTimeout(() => playTone(554, 0.24, 'sine', 0.075), 120); }
   };
 
-  // --- Épület és Egység definíciók ---
+  // === ADATDEFINÍCIÓK ===
   const BUILDINGS = {
-    refinery: { name: 'Fűszerfinomító', plas: 90, sol: 110, upkeep: 4, reqSpice: true, desc: '+14 Fűszer/nap' },
+    refinery:  { name: 'Fűszerfinomító', plas: 90, sol: 110, upkeep: 4, reqSpice: true, desc: '+16 Fűszer/nap' },
     plascrete: { name: 'Plaszkrét-üzem', plas: 45, sol: 60, upkeep: 2, desc: '+10 Plaszkrét/nap' },
-    windtrap: { name: 'Szélcsapda', plas: 65, sol: 70, upkeep: 2, desc: '+7 Víz (+11 Szél)' },
-    barracks: { name: 'Laktanya', plas: 75, sol: 85, upkeep: 3, desc: '+3 Sereg limit' },
-    turret: { name: 'Rakétaüteg', plas: 85, sol: 95, upkeep: 3, desc: 'Automata védelem' },
-    listening: { name: 'Figyelőállomás', plas: 70, sol: 90, upkeep: 3, desc: '+4 Tekintély, +35 Heg' }
+    windtrap:  { name: 'Szélcsapda',     plas: 65, sol: 70, upkeep: 2, desc: '+7 Víz (+11 Szél)' },
+    barracks:  { name: 'Laktanya',       plas: 75, sol: 85, upkeep: 3, desc: '+3 Sereg limit' },
+    turret:    { name: 'Rakétaüteg',     plas: 85, sol: 95, upkeep: 3, desc: 'Automata védelem' },
+    listening: { name: 'Figyelőállomás', plas: 70, sol: 90, upkeep: 3, desc: '+4 Tek, +20% Tech, +Látás' }
+  };
+
+  const CAPITAL_BUILDINGS = {
+    cap_academy:   { name: 'Katonai Akadémia', plas: 140, sol: 180, upkeep: 5, desc: '+4 Sereg limit, +15% sebzés' },
+    cap_choam:     { name: 'CHOAM Fiók',       plas: 130, sol: 160, upkeep: 2, desc: '+22 Solari/nap, +15% CHOAM ár' },
+    cap_spaceport: { name: 'Birodalmi Űrkikötő', plas: 160, sol: 200, upkeep: 5, desc: '+60% Tech, +1 Orni limit, +45 Heg' }
   };
 
   const UNIT_TYPES = {
-    trooper: { name: 'Gyalogos', cost: 90, hp: 165, dmg: 16, range: 34, speed: 62, cd: 0.9, radius: 10, color: '#2ecc71', aiColor: '#e74c3c' },
-    marksman: { name: 'Mesterlövész', cost: 120, hp: 110, dmg: 22, range: 130, speed: 58, cd: 1.05, radius: 9, color: '#58d68d', aiColor: '#ff7675' },
-    vanguard: { name: 'Nehézgárda', cost: 160, hp: 270, dmg: 20, range: 38, speed: 48, cd: 1.0, radius: 12, color: '#1abc9c', aiColor: '#c0392b' },
-    militia: { name: 'Milícia', cost: 0, hp: 115, dmg: 11, range: 36, speed: 46, cd: 1.1, radius: 9, color: '#d4b483', aiColor: '#d4b483' }
+    trooper:        { name: 'Gyalogos',     cost: 90,  hp: 170, dmg: 17, range: 36,  speed: 68,  cd: 0.9,  radius: 11, color: '#2ecc71', aiColor: '#e74c3c' },
+    marksman:       { name: 'Mesterlövész', cost: 120, hp: 115, dmg: 23, range: 142, speed: 62,  cd: 1.05, radius: 10, color: '#58d68d', aiColor: '#ff7675' },
+    vanguard:       { name: 'Nehézgárda',   cost: 160, hp: 280, dmg: 21, range: 40,  speed: 52,  cd: 1.0,  radius: 13, color: '#1abc9c', aiColor: '#c0392b' },
+    fedaykin:       { name: 'Fedaykin',     cost: 145, hp: 225, dmg: 31, range: 40,  speed: 82,  cd: 0.78, radius: 11, color: '#00d2d3', aiColor: '#00d2d3' },
+    ornithopter:    { name: 'Ornitopter',   cost: 100, hp: 90,  dmg: 0,  range: 0,   speed: 185, cd: 1.0,  radius: 12, color: '#38bdf8', aiColor: '#ff9f43', isAir: true },
+    militia:        { name: 'Milícia',      cost: 0,   hp: 115, dmg: 11, range: 38,  speed: 48,  cd: 1.1,  radius: 9,  color: '#d4b483', aiColor: '#d4b483' },
+    village_militia:{ name: 'Falu Milícia', cost: 65,  hp: 135, dmg: 13, range: 42,  speed: 52,  cd: 1.0,  radius: 9,  color: '#a3e635', aiColor: '#ff9f7f', isLocal: true }
   };
 
-  // --- Sivatagi háttértextúra (egyszer generálva) ---
+  const TECHS = [
+    // Gazdaság
+    { id: 'eco_1', branch: 'Gazdaság', color: '#f1c40f', tier: 1, days: 11, name: 'Mély-plaszkrét kohászat', desc: '+25% Plaszkrét termelés minden forrásból.' },
+    { id: 'eco_2', branch: 'Gazdaság', color: '#f1c40f', tier: 2, days: 15, req: 'eco_1', name: 'Szállítógép-optimalizálás', desc: 'Az automata féregmentés nem csökkenti a fűszerhozamot (16/nap).' },
+    { id: 'eco_3', branch: 'Gazdaság', color: '#f1c40f', tier: 3, days: 20, req: 'eco_2', name: 'CHOAM bennfentes hálózat', desc: '+20% Solari bevétel a CHOAM fűszereladásból.' },
+    // Hadiipar
+    { id: 'mil_1', branch: 'Hadiipar', color: '#ff6b6b', tier: 1, days: 11, name: 'Megerősített szűrőruha', desc: 'Egységek vízkészlet-fogyása -45% idegen területen és viharban.' },
+    { id: 'mil_2', branch: 'Hadiipar', color: '#ff6b6b', tier: 2, days: 15, req: 'mil_1', name: 'Holtzman pajzs-túltöltés', desc: '+22% maximális életerő minden Atreides harci egységnek.' },
+    { id: 'mil_3', branch: 'Hadiipar', color: '#ff6b6b', tier: 3, days: 20, req: 'mil_2', name: 'Helyi védelmi hálózat', desc: 'Falu Milícia +35% sebzés, Rakétaütegek +25% tűzgyorsaság.' },
+    // Államigazgatás
+    { id: 'sta_1', branch: 'Államigazgatás', color: '#f39c12', tier: 1, days: 11, name: 'Helyi közigazgatás', desc: 'Tartományok annektálásának Tekintély költsége -25%.' },
+    { id: 'sta_2', branch: 'Államigazgatás', color: '#f39c12', tier: 2, days: 15, req: 'sta_1', name: 'Víz-visszaforgatás', desc: 'Minden saját falu 1-gyel kevesebb Vizet igényel (3 helyett 2).' },
+    { id: 'sta_3', branch: 'Államigazgatás', color: '#f39c12', tier: 3, days: 20, req: 'sta_2', name: 'Landsraad nagykövetség', desc: '+30% napi Hegemónia termelés.' },
+    // Sivatag és Felderítés
+    { id: 'des_1', branch: 'Sivatag és Felderítés', color: '#38bdf8', tier: 1, days: 11, name: 'Hosszú távú szkennerek', desc: 'Ornitopterek +35% sebesség és +35% felderítési sugár.' },
+    { id: 'des_2', branch: 'Sivatag és Felderítés', color: '#38bdf8', tier: 2, days: 15, req: 'des_1', name: 'Féregriasztó hanghullám', desc: 'Homokféreg rezgésképződése -35% a fűszermezőkön.' },
+    { id: 'des_3', branch: 'Sivatag és Felderítés', color: '#38bdf8', tier: 3, days: 20, req: 'des_2', name: 'Sietch szövetségi protokoll', desc: 'Fremen szövetség költsége -30%, Fedaykin egységek +25% sebzés.' }
+  ];
+
+  // === SIVATAGI HÁTTÉRTEXTÚRA (2400×1350) ===
   const sandTex = document.createElement('canvas');
-  sandTex.width = W;
-  sandTex.height = H;
+  sandTex.width = WORLD_W;
+  sandTex.height = WORLD_H;
   function buildSandTexture() {
     const sctx = sandTex.getContext('2d');
-    const grad = sctx.createLinearGradient(0, 0, W, H);
-    grad.addColorStop(0, '#a86b38');
-    grad.addColorStop(0.5, '#b8763e');
-    grad.addColorStop(1, '#8c5328');
+    const grad = sctx.createLinearGradient(0, 0, WORLD_W, WORLD_H);
+    grad.addColorStop(0, '#9d6131');
+    grad.addColorStop(0.45, '#b6743c');
+    grad.addColorStop(0.75, '#a36432');
+    grad.addColorStop(1, '#7f4922');
     sctx.fillStyle = grad;
-    sctx.fillRect(0, 0, W, H);
+    sctx.fillRect(0, 0, WORLD_W, WORLD_H);
 
-    // Finom dűne hullámok
+    // Dűne gerincek
     sctx.strokeStyle = 'rgba(255, 224, 178, 0.08)';
-    sctx.lineWidth = 18;
-    for (let y = -40; y < H + 80; y += 54) {
+    sctx.lineWidth = 24;
+    for (let y = -50; y < WORLD_H + 100; y += 64) {
       sctx.beginPath();
-      for (let x = 0; x <= W; x += 80) {
-        const yy = y + Math.sin(x * 0.006 + y * 0.03) * 20;
-        if (x === 0) sctx.moveTo(x, yy);
-        else sctx.lineTo(x, yy);
+      for (let x = 0; x <= WORLD_W; x += 100) {
+        const yy = y + Math.sin(x * 0.0045 + y * 0.025) * 26;
+        if (x === 0) sctx.moveTo(x, yy); else sctx.lineTo(x, yy);
       }
       sctx.stroke();
     }
 
-    // Homokszemcse zaj
-    for (let i = 0; i < 6500; i++) {
-      const rx = Math.random() * W;
-      const ry = Math.random() * H;
-      sctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,235,200,0.09)' : 'rgba(60,30,10,0.11)';
+    // Finom sziklaformáció foltok és homokzaj
+    for (let i = 0; i < 12000; i++) {
+      const rx = Math.random() * WORLD_W;
+      const ry = Math.random() * WORLD_H;
+      sctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,235,200,0.08)' : 'rgba(55,26,8,0.1)';
       sctx.fillRect(rx, ry, 2, 2);
     }
   }
   buildSandTexture();
 
-  // --- Sutherland-Hodgman Voronoi poligon számítás ---
+  // === LEBEGŐ HOMOK- ÉS FŰSZERPOR RÉSZECSKÉK (HANGULAT) ===
+  const ambientDust = Array.from({ length: 85 }, () => ({
+    x: Math.random() * CW,
+    y: Math.random() * CH,
+    vx: 18 + Math.random() * 28,
+    vy: 3 + Math.random() * 10,
+    size: 1 + Math.random() * 2.2,
+    isSpice: Math.random() < 0.24,
+    alpha: 0.16 + Math.random() * 0.28
+  }));
+
+  // === VORONOI SZÁMÍTÁS ===
   function clipPolygon(poly, mx, my, nx, ny) {
     const out = [];
     for (let i = 0; i < poly.length; i++) {
-      const p1 = poly[i];
-      const p2 = poly[(i + 1) % poly.length];
+      const p1 = poly[i], p2 = poly[(i + 1) % poly.length];
       const d1 = (p1.x - mx) * nx + (p1.y - my) * ny;
       const d2 = (p2.x - mx) * nx + (p2.y - my) * ny;
-      const in1 = d1 <= 0;
-      const in2 = d2 <= 0;
-      if (in1 && in2) {
-        out.push(p2);
-      } else if (in1 && !in2) {
+      const in1 = d1 <= 0, in2 = d2 <= 0;
+      if (in1 && in2) out.push(p2);
+      else if (in1 && !in2) {
         const t = -d1 / (d2 - d1);
         out.push({ x: p1.x + t * (p2.x - p1.x), y: p1.y + t * (p2.y - p1.y) });
       } else if (!in1 && in2) {
@@ -842,26 +831,22 @@
   }
 
   function computeVoronoi(regions) {
-    const padX = 20, padTop = 54, padBot = 678;
+    const pad = 24;
     for (let i = 0; i < regions.length; i++) {
       let poly = [
-        { x: padX, y: padTop },
-        { x: W - padX, y: padTop },
-        { x: W - padX, y: padBot },
-        { x: padX, y: padBot }
+        { x: pad, y: pad },
+        { x: WORLD_W - pad, y: pad },
+        { x: WORLD_W - pad, y: WORLD_H - pad },
+        { x: pad, y: WORLD_H - pad }
       ];
       const a = regions[i];
       for (let j = 0; j < regions.length; j++) {
         if (i === j) continue;
         const b = regions[j];
-        const mx = (a.x + b.x) * 0.5;
-        const my = (a.y + b.y) * 0.5;
-        poly = clipPolygon(poly, mx, my, b.x - a.x, b.y - a.y);
+        poly = clipPolygon(poly, (a.x + b.x) * 0.5, (a.y + b.y) * 0.5, b.x - a.x, b.y - a.y);
       }
       a.poly = poly;
     }
-
-    // Szomszédságok meghatározása közös élek / közelség alapján
     for (let i = 0; i < regions.length; i++) {
       regions[i].neighbors = [];
       for (let j = 0; j < regions.length; j++) {
@@ -869,7 +854,7 @@
         let shared = 0;
         for (const p1 of regions[i].poly) {
           for (const p2 of regions[j].poly) {
-            if (Math.hypot(p1.x - p2.x, p1.y - p2.y) < 3) shared++;
+            if (Math.hypot(p1.x - p2.x, p1.y - p2.y) < 4) shared++;
           }
         }
         if (shared >= 2) regions[i].neighbors.push(j);
@@ -877,60 +862,66 @@
     }
   }
 
-  // --- Játékállapot ---
+  // === JÁTÉKÁLLAPOT ÉS KAMERA ===
   let G = null;
+  const keysHeld = new Set();
+  let panDrag = null;
+  let minimapDragging = false;
 
   function createGameState(difficulty = 'normal') {
-    // 14 stratégiai régió 16:9 elrendezésben (HUD-tól teljesen szabadon!)
+    // 20 régió 2400×1350 térképen
     const layout = [
-      { name: 'Arrakeen', x: 185, y: 555, owner: 'player', isBase: true, trait: 'base' },
-      { name: 'Hagga-medence', x: 350, y: 410, owner: 'neutral', trait: 'spice', militia: 1 },
-      { name: 'Déli Sietch', x: 465, y: 580, owner: 'neutral', trait: 'wind', militia: 2 },
-      { name: 'Pajzsfal Nyugat', x: 195, y: 265, owner: 'neutral', trait: 'plascrete', militia: 2 },
-      { name: 'Birodalmi Kút', x: 475, y: 190, owner: 'neutral', trait: 'ruins', militia: 2 },
-      { name: 'Vörös Dűnék', x: 690, y: 345, owner: 'neutral', trait: 'spice', militia: 3 },
-      { name: 'Sietch Tabr', x: 750, y: 555, owner: 'neutral', trait: 'wind', militia: 3 },
-      { name: 'Nagy Síkság', x: 825, y: 170, owner: 'neutral', trait: 'spice', militia: 3 },
-      { name: 'Kisebb Erg', x: 1005, y: 375, owner: 'neutral', trait: 'ruins', militia: 3 },
-      { name: 'Kék Szakadék', x: 1030, y: 575, owner: 'neutral', trait: 'plascrete', militia: 2 },
-      { name: 'Fekete Hasadék', x: 1140, y: 180, owner: 'neutral', trait: 'wind', militia: 2 },
-      { name: 'Keleti Fűszermező', x: 1320, y: 475, owner: 'neutral', trait: 'spice', militia: 2 },
-      { name: 'Északi Dűne', x: 1345, y: 295, owner: 'neutral', trait: 'spice', militia: 1 },
-      { name: 'Carthag', x: 1445, y: 145, owner: 'ai', isBase: true, trait: 'base' }
+      { name: 'Arrakeen',           x: 240,  y: 1120, owner: 'player', isBase: true, trait: 'base' },
+      { name: 'Hagga-medence',      x: 520,  y: 920,  owner: 'neutral', trait: 'spice', militia: 1 },
+      { name: 'Déli Sietch-völgy',  x: 690,  y: 1170, owner: 'neutral', trait: 'wind', militia: 2, sietch: 'Sietch Tabr' },
+      { name: 'Pajzsfal Nyugat',    x: 260,  y: 720,  owner: 'neutral', trait: 'plascrete', militia: 2 },
+      { name: 'Nyugati Sziklafal',  x: 310,  y: 340,  owner: 'neutral', trait: 'wind', militia: 2 },
+      { name: 'Birodalmi Kút',      x: 680,  y: 540,  owner: 'neutral', trait: 'ruins', militia: 2 },
+      { name: 'Északnyugati Erg',   x: 780,  y: 230,  owner: 'neutral', trait: 'spice', militia: 3 },
+      { name: 'Vörös Dűnék',        x: 1030, y: 760,  owner: 'neutral', trait: 'spice', militia: 3 },
+      { name: 'Mélysivatag Dél',    x: 1130, y: 1140, owner: 'neutral', trait: 'spice', militia: 3 },
+      { name: 'Nagy Síkság',        x: 1150, y: 410,  owner: 'neutral', trait: 'ruins', militia: 3, sietch: 'Sietch Jacurutu' },
+      { name: 'Központi Hágó',      x: 1380, y: 690,  owner: 'neutral', trait: 'wind', militia: 3 },
+      { name: 'Kék Szakadék',       x: 1470, y: 1010, owner: 'neutral', trait: 'plascrete', militia: 2 },
+      { name: 'Délkeleti Perem',    x: 1750, y: 1180, owner: 'neutral', trait: 'wind', militia: 2, sietch: 'Sietch Umbu' },
+      { name: 'Fekete Hasadék',     x: 1520, y: 240,  owner: 'neutral', trait: 'plascrete', militia: 2 },
+      { name: 'Kisebb Erg',         x: 1730, y: 540,  owner: 'neutral', trait: 'spice', militia: 3 },
+      { name: 'Keleti Fűszermező',  x: 1930, y: 860,  owner: 'neutral', trait: 'spice', militia: 2 },
+      { name: 'Tüzes Medence',      x: 2150, y: 1040, owner: 'neutral', trait: 'ruins', militia: 2 },
+      { name: 'Északi Gerinc',      x: 1850, y: 220,  owner: 'neutral', trait: 'wind', militia: 2 },
+      { name: 'Carthag Előőrse',    x: 2050, y: 490,  owner: 'neutral', trait: 'spice', militia: 1 },
+      { name: 'Carthag',            x: 2180, y: 210,  owner: 'ai', isBase: true, trait: 'base' }
     ];
 
     const regions = layout.map((r, id) => {
-      const jitterX = r.isBase ? 0 : (Math.random() - 0.5) * 34;
-      const jitterY = r.isBase ? 0 : (Math.random() - 0.5) * 26;
-      const x = Math.max(105, Math.min(W - 105, r.x + jitterX));
-      const y = Math.max(110, Math.min(615, r.y + jitterY));
-      const angle = Math.random() * Math.PI * 2;
+      const jx = r.isBase ? 0 : (Math.random() - 0.5) * 44;
+      const jy = r.isBase ? 0 : (Math.random() - 0.5) * 34;
+      const x = Math.max(130, Math.min(WORLD_W - 130, r.x + jx));
+      const y = Math.max(120, Math.min(WORLD_H - 120, r.y + jy));
+      const ang = Math.random() * Math.PI * 2;
+      const sAng = ang + Math.PI * 0.75;
       return {
-        id,
-        name: r.name,
-        x, y,
-        owner: r.owner,
-        isBase: !!r.isBase,
-        trait: r.trait,
+        id, name: r.name, x, y,
+        owner: r.owner, isBase: !!r.isBase, trait: r.trait,
         buildings: [],
-        baseHp: r.isBase ? 1600 : 0,
-        maxBaseHp: r.isBase ? 1600 : 0,
+        baseHp: r.isBase ? 1800 : 0, maxBaseHp: r.isBase ? 1800 : 0,
         turretCd: 0,
-        captureProgress: 0,
-        captureBy: null,
-        // Fűszermező és Betakarító állapot
+        captureProgress: 0, captureBy: null,
         spicePos: r.trait === 'spice' ? {
-          x: Math.max(90, Math.min(W - 90, x + Math.cos(angle) * 58)),
-          y: Math.max(100, Math.min(625, y + Math.sin(angle) * 44))
+          x: Math.max(110, Math.min(WORLD_W - 110, x + Math.cos(ang) * 76)),
+          y: Math.max(110, Math.min(WORLD_H - 110, y + Math.sin(ang) * 62))
         } : null,
-        harvester: null, // { active, recalled, recallTimer, autoRecall, x, y, destroyed }
-        vibration: 0,
-        wormTimer: 0, // >0: féregjelzés visszaszámláló
-        wormX: x,
-        wormY: y,
-        wormBreachAnim: 0,
-        poly: [],
-        neighbors: [],
+        sietch: r.sietch ? {
+          name: r.sietch,
+          x: Math.max(110, Math.min(WORLD_W - 110, x + Math.cos(sAng) * 74)),
+          y: Math.max(110, Math.min(WORLD_H - 110, y + Math.sin(sAng) * 60)),
+          discovered: false,
+          tradeActive: false,
+          allied: false
+        } : null,
+        harvester: null,
+        vibration: 0, wormTimer: 0, wormX: x, wormY: y,
+        poly: [], neighbors: [],
         initMilitia: r.militia || 0
       };
     });
@@ -944,6 +935,7 @@
       time: 0,
       dayFloat: 1,
       day: 1,
+      lastAutoSaveDay: 1,
       choamRate: 2.1,
       choamSellPct: 40,
       taxDueDay: 30,
@@ -952,69 +944,86 @@
       selectedRegionId: 0,
       selectedUnitIds: new Set(),
       nextUnitId: 1,
+      cam: { x: 640, y: 980, zoom: 0.92 },
+      exploredGrid: new Uint8Array(FOW_W * FOW_H),
+      visibleGrid: new Uint8Array(FOW_W * FOW_H),
       regions,
       units: [],
       projectiles: [],
       effects: [],
-      storm: { active: false, x: -200, y: 320, vx: 38, radius: 135, nextIn: 38 },
+      storm: { active: false, x: -240, y: 600, vx: 44, radius: 175, nextIn: 42 },
       player: {
-        solari: 600, plascrete: 260, spice: 140, authority: 115,
-        hegemony: 1000, water: 15, cpMax: 6,
-        rates: { solari: 0, plascrete: 0, spice: 0, authority: 0 }
+        solari: 620, plascrete: 280, spice: 140, authority: 115,
+        hegemony: 1000, water: 14, cpMax: 6, orniMax: 2,
+        techDone: [],
+        activeTech: null,
+        techProgress: 0,
+        rates: { solari: 0, plascrete: 0, spice: 0, authority: 0, techMult: 1 }
       },
       ai: {
-        solari: difficulty === 'hard' ? 750 : 580,
-        plascrete: difficulty === 'hard' ? 320 : 250,
-        spice: 140,
-        authority: 120,
-        hegemony: 1000,
-        thinkTimer: 4,
-        attackTimer: difficulty === 'hard' ? 34 : 52
+        solari: difficulty === 'hard' ? 780 : 600,
+        plascrete: difficulty === 'hard' ? 340 : 260,
+        spice: 140, authority: 120, hegemony: 1000,
+        thinkTimer: 4, attackTimer: difficulty === 'hard' ? 38 : 58
       },
+      history: [{ day: 1, pHeg: 1000, aiHeg: 1000 }],
       dragBox: null,
       hoverRegionId: -1,
       logs: [],
       ended: false
     };
 
-    // Kezdő egységek
-    spawnUnit(state, 'player', 'trooper', regions[0].x + 42, regions[0].y - 25);
-    spawnUnit(state, 'player', 'marksman', regions[0].x + 52, regions[0].y + 12);
+    // Kezdő egységek (Atreides: 1 gyalogos, 1 lövész, 1 Ornitopter!)
+    spawnUnit(state, 'player', 'trooper', regions[0].x + 58, regions[0].y - 34);
+    spawnUnit(state, 'player', 'marksman', regions[0].x + 66, regions[0].y + 18);
+    const orni = spawnUnit(state, 'player', 'ornithopter', regions[0].x + 25, regions[0].y - 68);
+    orni.autoScout = false;
 
-    spawnUnit(state, 'ai', 'trooper', regions[13].x - 44, regions[13].y + 24);
-    spawnUnit(state, 'ai', 'marksman', regions[13].x - 54, regions[13].y - 10);
+    // Harkonnen kezdő egységek
+    spawnUnit(state, 'ai', 'trooper', regions[19].x - 56, regions[19].y + 30);
+    spawnUnit(state, 'ai', 'marksman', regions[19].x - 66, regions[19].y - 16);
     if (difficulty === 'hard') {
-      spawnUnit(state, 'ai', 'vanguard', regions[13].x - 25, regions[13].y + 44);
+      spawnUnit(state, 'ai', 'vanguard', regions[19].x - 30, regions[19].y + 58);
     }
 
-    // Semleges milíciák elhelyezése
+    // Semleges milíciák
     for (const r of regions) {
       if (r.owner === 'neutral' && r.initMilitia > 0) {
         for (let m = 0; m < r.initMilitia; m++) {
-          const ang = (m / r.initMilitia) * Math.PI * 2 + 0.5;
-          spawnUnit(state, 'neutral', 'militia', r.x + Math.cos(ang) * 26, r.y + Math.sin(ang) * 22, r.id);
+          const ang = (m / r.initMilitia) * Math.PI * 2 + 0.4;
+          spawnUnit(state, 'neutral', 'militia', r.x + Math.cos(ang) * 32, r.y + Math.sin(ang) * 26, r.id);
         }
       }
     }
 
-    addLog(state, 'Az Atreides-ház partra szállt Arrakeenben. Foglald el a Hagga-medence fűszermezőjét!', 'good', 1);
+    updateVision(state);
+    addLog(state, 'Arrakeen bázis aktív! Küldd ki az Ornitoptert (O) a köd felderítésére és Sietch-ek keresésére.', 'info', 0);
     return state;
+  }
+
+  function hasTech(id) {
+    return G && G.player.techDone.includes(id);
+  }
+
+  function hasFremenAlly() {
+    return G && G.regions.some(r => r.sietch && r.sietch.allied);
   }
 
   function spawnUnit(state, owner, type, x, y, homeRegionId = null) {
     const def = UNIT_TYPES[type];
+    let maxHp = def.hp;
+    if (owner === 'player' && !def.isAir && !def.isLocal && state.player.techDone.includes('mil_2')) {
+      maxHp = Math.round(maxHp * 1.22);
+    }
     const u = {
       id: state.nextUnitId++,
-      owner,
-      type,
-      x, y,
-      tx: x, ty: y,
+      owner, type, x, y, tx: x, ty: y,
       targetUnitId: null,
-      hp: def.hp,
-      maxHp: def.hp,
-      supply: 100,
-      cd: 0,
-      homeRegionId
+      hp: maxHp, maxHp,
+      supply: 100, cd: 0,
+      homeRegionId,
+      autoScout: false,
+      angle: 0
     };
     state.units.push(u);
     return u;
@@ -1022,10 +1031,129 @@
 
   function addLog(state, text, cls = '', focusRegionId = null) {
     state.logs.unshift({ day: state.day, text, cls, focusRegionId });
-    if (state.logs.length > 28) state.logs.pop();
+    if (state.logs.length > 32) state.logs.pop();
     renderLog();
   }
 
+  // === KAMERA ÉS KOORDINÁTA TRANSZFORMÁCIÓ ===
+  function clampCamera() {
+    if (!G) return;
+    G.cam.zoom = Math.max(0.667, Math.min(1.75, G.cam.zoom));
+    const halfW = (CW / 2) / G.cam.zoom;
+    const halfH = (CH / 2) / G.cam.zoom;
+    // Extra alsó/felső ráhagyás a HUD sávok miatt
+    const extraTop = 65 / G.cam.zoom;
+    const extraBot = 240 / G.cam.zoom;
+
+    if (halfW * 2 >= WORLD_W) {
+      G.cam.x = WORLD_W / 2;
+    } else {
+      G.cam.x = Math.max(halfW - 20, Math.min(WORLD_W - halfW + 20, G.cam.x));
+    }
+
+    const minY = halfH - extraTop;
+    const maxY = WORLD_H - halfH + extraBot;
+    if (minY > maxY) G.cam.y = WORLD_H / 2 + 80;
+    else G.cam.y = Math.max(minY, Math.min(maxY, G.cam.y));
+  }
+
+  function screenToWorld(sx, sy) {
+    return {
+      x: (sx - CW / 2) / G.cam.zoom + G.cam.x,
+      y: (sy - CH / 2) / G.cam.zoom + G.cam.y
+    };
+  }
+
+  function focusCameraOn(wx, wy) {
+    if (!G) return;
+    G.cam.x = wx;
+    G.cam.y = wy + 60 / G.cam.zoom;
+    clampCamera();
+  }
+
+  // === FOG OF WAR (KÖD) ===
+  function revealCircle(state, wx, wy, radius) {
+    const cx = (wx / WORLD_W) * FOW_W;
+    const cy = (wy / WORLD_H) * FOW_H;
+    const rx = (radius / WORLD_W) * FOW_W;
+    const ry = (radius / WORLD_H) * FOW_H;
+    const minX = Math.max(0, Math.floor(cx - rx));
+    const maxX = Math.min(FOW_W - 1, Math.ceil(cx + rx));
+    const minY = Math.max(0, Math.floor(cy - ry));
+    const maxY = Math.min(FOW_H - 1, Math.ceil(cy + ry));
+    const invRx2 = 1 / (rx * rx);
+    const invRy2 = 1 / (ry * ry);
+
+    for (let y = minY; y <= maxY; y++) {
+      const dy2 = (y + 0.5 - cy) ** 2 * invRy2;
+      const row = y * FOW_W;
+      for (let x = minX; x <= maxX; x++) {
+        if ((x + 0.5 - cx) ** 2 * invRx2 + dy2 <= 1) {
+          state.visibleGrid[row + x] = 1;
+          state.exploredGrid[row + x] = 1;
+        }
+      }
+    }
+  }
+
+  function updateVision(state) {
+    state.visibleGrid.fill(0);
+    const orniBonus = state.player.techDone.includes('des_1') ? 1.35 : 1.0;
+
+    for (const r of state.regions) {
+      if (r.owner === 'player') {
+        const rad = r.isBase ? 350 : (r.buildings.includes('listening') ? 380 : 275);
+        revealCircle(state, r.x, r.y, rad);
+      }
+    }
+
+    for (const u of state.units) {
+      if (u.owner !== 'player') continue;
+      const rad = u.type === 'ornithopter' ? Math.round(300 * orniBonus) :
+                  u.type === 'village_militia' ? 165 : 195;
+      revealCircle(state, u.x, u.y, rad);
+
+      // Rejtett Sietch felfedezése Ornitopterrel
+      if (u.type === 'ornithopter') {
+        for (const r of state.regions) {
+          if (r.sietch && !r.sietch.discovered && Math.hypot(u.x - r.sietch.x, u.y - r.sietch.y) < 175 * orniBonus) {
+            r.sietch.discovered = true;
+            state.player.hegemony += 350;
+            sfx.sietch();
+            state.effects.push({ type: 'ring', x: r.sietch.x, y: r.sietch.y, r: 8, maxR: 85, color: '#38bdf8', life: 0.9, maxLife: 0.9 });
+            addLog(state, `Felfedeztél egy rejtett Fremen Sietch-et: ${r.sietch.name} (${r.name})! (+350 Heg)`, 'info', r.id);
+            updateInspector();
+          }
+        }
+      }
+    }
+
+    // Offscreen FoW vászon frissítése
+    const img = fowCtx.createImageData(FOW_W, FOW_H);
+    const d = img.data;
+    for (let i = 0; i < FOW_W * FOW_H; i++) {
+      const idx = i * 4;
+      d[idx] = 15; d[idx + 1] = 10; d[idx + 2] = 6;
+      if (state.visibleGrid[i]) d[idx + 3] = 0;
+      else if (state.exploredGrid[i]) d[idx + 3] = 112;
+      else d[idx + 3] = 232;
+    }
+    fowCtx.putImageData(img, 0, 0);
+  }
+
+  function isPosVisible(wx, wy) {
+    const gx = Math.max(0, Math.min(FOW_W - 1, Math.floor((wx / WORLD_W) * FOW_W)));
+    const gy = Math.max(0, Math.min(FOW_H - 1, Math.floor((wy / WORLD_H) * FOW_H)));
+    return G.visibleGrid[gy * FOW_W + gx] === 1;
+  }
+
+  function isPosExplored(wx, wy) {
+    const gx = Math.max(0, Math.min(FOW_W - 1, Math.floor((wx / WORLD_W) * FOW_W)));
+    const gy = Math.max(0, Math.min(FOW_H - 1, Math.floor((wy / WORLD_H) * FOW_H)));
+    return G.exploredGrid[gy * FOW_W + gx] === 1;
+  }
+
+  // === SEGÉDFÜGGVÉNYEK ÉS GAZDASÁG ===
   function getRegionAt(x, y) {
     let best = 0, bestD = Infinity;
     for (let i = 0; i < G.regions.length; i++) {
@@ -1037,95 +1165,144 @@
   }
 
   function isAdjacentToOwner(regionId, owner) {
-    const r = G.regions[regionId];
-    return r.neighbors.some(nid => G.regions[nid].owner === owner);
+    return G.regions[regionId].neighbors.some(nid => G.regions[nid].owner === owner);
   }
 
-  function countMilitiaInRegion(regionId) {
+  function countNeutralMilitia(regionId) {
     return G.units.filter(u => u.owner === 'neutral' && u.homeRegionId === regionId).length;
   }
 
-  function countOwnerUnits(owner) {
-    return G.units.filter(u => u.owner === owner).length;
+  function countLocalMilitia(regionId, owner) {
+    return G.units.filter(u => u.owner === owner && u.type === 'village_militia' && u.homeRegionId === regionId).length;
+  }
+
+  function countMainArmy(owner) {
+    return G.units.filter(u => u.owner === owner && u.type !== 'village_militia' && u.type !== 'ornithopter').length;
+  }
+
+  function countOrnithopters(owner) {
+    return G.units.filter(u => u.owner === owner && u.type === 'ornithopter').length;
   }
 
   function calcFactionEconomy(owner) {
     const regs = G.regions.filter(r => r.owner === owner);
-    const unitCount = countOwnerUnits(owner);
+    const mainUnits = countMainArmy(owner);
+    const isP = owner === 'player';
 
-    let waterProd = 15;
-    let waterUsed = (regs.length - 1) * 3 + unitCount * 1;
+    let waterProd = 16;
+    const waterPerVillage = (isP && hasTech('sta_2')) ? 2 : 3;
+    let waterUsed = (regs.length - 1) * waterPerVillage + mainUnits * 1;
     let cpMax = 6;
+    let orniMax = 2;
     let solari = 26;
     let plascrete = 12;
     let authority = 7;
     let spice = 0;
-    let hegDay = 25;
+    let hegDay = 26;
+    let techMult = 1.0;
+    let choamBonus = 1.0;
 
     for (const r of regs) {
-      if (!r.isBase) {
+      if (r.isBase) {
+        if (r.buildings.includes('cap_academy')) { cpMax += 4; solari -= 5; }
+        if (r.buildings.includes('cap_choam'))   { solari += 20; choamBonus += 0.15; }
+        if (r.buildings.includes('cap_spaceport')) { techMult += 0.6; orniMax += 1; hegDay += 45; solari -= 5; }
+      } else {
         solari += 8;
         plascrete += 2;
-        hegDay += 38;
+        hegDay += 36;
         if (r.trait === 'plascrete') plascrete += 5;
-        if (r.trait === 'ruins') { authority += 2; hegDay += 25; }
+        if (r.trait === 'ruins') { authority += 2; hegDay += 24; }
       }
+
       for (const bKey of r.buildings) {
+        if (bKey.startsWith('cap_')) continue;
         const b = BUILDINGS[bKey];
         solari -= b.upkeep;
         if (bKey === 'plascrete') plascrete += (r.trait === 'plascrete' ? 14 : 10);
-        if (bKey === 'windtrap') waterProd += (r.trait === 'wind' ? 11 : 7);
-        if (bKey === 'barracks') cpMax += 3;
-        if (bKey === 'listening') { authority += 4; hegDay += 35; }
+        if (bKey === 'windtrap')  waterProd += (r.trait === 'wind' ? 11 : 7);
+        if (bKey === 'barracks')  cpMax += 3;
+        if (bKey === 'listening') { authority += 4; hegDay += 30; techMult += 0.2; }
         if (bKey === 'refinery' && r.harvester && r.harvester.active && !r.harvester.recalled && !r.harvester.destroyed) {
-          spice += r.harvester.autoRecall ? 12 : 16;
+          const autoPenalty = (isP && hasTech('eco_2')) ? 16 : 12;
+          spice += r.harvester.autoRecall ? autoPenalty : 16;
         }
       }
     }
 
-    // Egység fenntartás
-    solari -= unitCount * 3;
+    // Fremen Sietch kereskedelem és szövetség (csak játékos)
+    if (isP) {
+      for (const r of G.regions) {
+        if (r.sietch && r.sietch.tradeActive) {
+          waterUsed += 4;
+          solari += 20;
+          spice += 6;
+          hegDay += 40;
+        }
+        if (r.sietch && r.sietch.allied) {
+          hegDay += 35;
+        }
+      }
+      if (hasTech('eco_1')) plascrete *= 1.25;
+      if (hasTech('eco_3')) choamBonus += 0.2;
+      if (hasTech('sta_3')) hegDay *= 1.3;
+    }
+
+    // Fősereg és Falu Milícia fenntartás
+    const localMil = G.units.filter(u => u.owner === owner && u.type === 'village_militia').length;
+    solari -= mainUnits * 3 + localMil * 1;
+
     const netWater = waterProd - waterUsed;
     if (netWater < 0) solari *= 0.72;
 
-    // CHOAM elosztás
-    const sellPct = owner === 'player' ? (G.choamSellPct / 100) : 0.45;
+    const sellPct = isP ? (G.choamSellPct / 100) : 0.45;
     const spiceToTax = spice * (1 - sellPct);
     const spiceSold = spice * sellPct;
-    solari += spiceSold * G.choamRate;
+    solari += spiceSold * G.choamRate * choamBonus;
 
-    return { solari, plascrete, spice: spiceToTax, spiceGross: spice, authority, netWater, cpMax, hegDay };
+    return { solari, plascrete, spice: spiceToTax, spiceGross: spice, authority, netWater, cpMax, orniMax, hegDay, techMult };
   }
 
-  // --- Akciók ---
+  // === AKCIÓK ===
+  function getAnnexCost(owner) {
+    let base = 50 + G.regions.filter(x => x.owner === owner).length * 9;
+    if (owner === 'player' && hasTech('sta_1')) base = Math.round(base * 0.75);
+    return base;
+  }
+
   function annexRegion(regionId, owner) {
     const r = G.regions[regionId];
-    if (r.owner !== 'neutral') return false;
-    if (countMilitiaInRegion(regionId) > 0) return false;
-    const cost = 55 + G.regions.filter(x => x.owner === owner).length * 10;
+    if (r.owner !== 'neutral' || countNeutralMilitia(regionId) > 0) return false;
+    const cost = getAnnexCost(owner);
     const fac = owner === 'player' ? G.player : G.ai;
     if (fac.authority < cost) return false;
 
     fac.authority -= cost;
     r.owner = owner;
     fac.hegemony += 450;
+
     if (owner === 'player') {
+      if (r.sietch && !r.sietch.discovered) r.sietch.discovered = true;
       sfx.annex();
       addLog(G, `${r.name} annektálva! (+450 Hegemónia)`, 'good', regionId);
-      G.effects.push({ type: 'ring', x: r.x, y: r.y, r: 10, maxR: 75, color: '#2ecc71', life: 0.7, maxLife: 0.7 });
+      G.effects.push({ type: 'ring', x: r.x, y: r.y, r: 10, maxR: 85, color: '#2ecc71', life: 0.75, maxLife: 0.75 });
+      updateVision(G);
       updateInspector();
-    } else {
-      addLog(G, `A Harkonnen-ház megszerezte: ${r.name}.`, 'warn', regionId);
+    } else if (isPosExplored(r.x, r.y)) {
+      addLog(G, `Harkonnen terjeszkedés: ${r.name}.`, 'warn', regionId);
     }
     return true;
   }
 
   function buildInRegion(regionId, bKey, owner) {
     const r = G.regions[regionId];
-    const b = BUILDINGS[bKey];
-    if (!r || r.owner !== owner || r.isBase) return false;
+    if (!r || r.owner !== owner) return false;
+    const isCap = bKey.startsWith('cap_');
+    if (r.isBase !== isCap) return false;
     if (r.buildings.includes(bKey) || r.buildings.length >= 3) return false;
-    if (b.reqSpice && r.trait !== 'spice') return false;
+
+    const b = isCap ? CAPITAL_BUILDINGS[bKey] : BUILDINGS[bKey];
+    if (!isCap && b.reqSpice && r.trait !== 'spice') return false;
 
     const fac = owner === 'player' ? G.player : G.ai;
     if (fac.plascrete < b.plas || fac.solari < b.sol) return false;
@@ -1133,22 +1310,38 @@
     fac.plascrete -= b.plas;
     fac.solari -= b.sol;
     r.buildings.push(bKey);
-    fac.hegemony += 180;
+    fac.hegemony += isCap ? 320 : 180;
 
     if (bKey === 'refinery') {
       r.harvester = {
-        active: true,
-        recalled: false,
-        recallTimer: 0,
-        autoRecall: owner === 'ai',
-        destroyed: false,
-        x: r.spicePos.x,
-        y: r.spicePos.y
+        active: true, recalled: false, recallTimer: 0,
+        autoRecall: owner === 'ai', destroyed: false,
+        x: r.spicePos.x, y: r.spicePos.y
       };
     }
     if (owner === 'player') {
       sfx.build();
-      addLog(G, `${b.name} megépült itt: ${r.name}.`, 'good', regionId);
+      addLog(G, `${b.name} megépült (${r.name}).`, 'good', regionId);
+      updateVision(G);
+      updateInspector();
+    }
+    return true;
+  }
+
+  function hireVillageMilitia(regionId, owner) {
+    const r = G.regions[regionId];
+    if (!r || r.owner !== owner || r.isBase) return false;
+    if (countLocalMilitia(regionId, owner) >= 3) return false;
+    const fac = owner === 'player' ? G.player : G.ai;
+    const cost = UNIT_TYPES.village_militia.cost;
+    if (fac.solari < cost) return false;
+
+    fac.solari -= cost;
+    const ang = Math.random() * Math.PI * 2;
+    spawnUnit(G, owner, 'village_militia', r.x + Math.cos(ang) * 34, r.y + Math.sin(ang) * 28, r.id);
+    if (owner === 'player') {
+      sfx.build();
+      addLog(G, `Helyi Milícia felvéve: ${r.name}.`, 'good', regionId);
       updateInspector();
     }
     return true;
@@ -1158,14 +1351,10 @@
     const r = G.regions[regionId];
     if (!r || r.owner !== 'player' || !r.harvester || !r.harvester.destroyed) return;
     if (G.player.solari < 130 || G.player.plascrete < 40) return;
-    G.player.solari -= 130;
-    G.player.plascrete -= 40;
-    r.harvester.destroyed = false;
-    r.harvester.active = true;
-    r.harvester.recalled = false;
-    r.harvester.recallTimer = 0;
+    G.player.solari -= 130; G.player.plascrete -= 40;
+    r.harvester.destroyed = false; r.harvester.active = true; r.harvester.recalled = false; r.harvester.recallTimer = 0;
     sfx.build();
-    addLog(G, `Új Fűszerbetakarító telepítve: ${r.name}.`, 'good', regionId);
+    addLog(G, `Új betakarító telepítve: ${r.name}.`, 'good', regionId);
     updateInspector();
   }
 
@@ -1182,17 +1371,53 @@
     }
   }
 
+  function toggleSietchTrade(regionId) {
+    const r = G.regions[regionId];
+    if (!r || !r.sietch || !r.sietch.discovered) return;
+    r.sietch.tradeActive = !r.sietch.tradeActive;
+    sfx.sietch();
+    addLog(G, r.sietch.tradeActive
+      ? `Vízegyezmény aktiválva: ${r.sietch.name} (-4 Víz → +20 Solari, +6 Fűszer, +40 Heg).`
+      : `Vízegyezmény felfüggesztve: ${r.sietch.name}.`, 'info', regionId);
+    updateInspector();
+  }
+
+  function allySietch(regionId) {
+    const r = G.regions[regionId];
+    if (!r || !r.sietch || !r.sietch.discovered || r.sietch.allied) return;
+    const mult = hasTech('des_3') ? 0.7 : 1.0;
+    const authCost = Math.round(110 * mult);
+    const solCost = Math.round(150 * mult);
+    if (G.player.authority < authCost || G.player.solari < solCost) return;
+
+    G.player.authority -= authCost;
+    G.player.solari -= solCost;
+    r.sietch.allied = true;
+    G.player.hegemony += 750;
+    sfx.sietch();
+    G.effects.push({ type: 'ring', x: r.sietch.x, y: r.sietch.y, r: 10, maxR: 110, color: '#00d2d3', life: 1.0, maxLife: 1.0 });
+    addLog(G, `Fremen szövetség megkötve (${r.sietch.name})! Elérhető a Fedaykin elit osztag! (+750 Heg)`, 'info', regionId);
+    updateInspector();
+    updateHUD();
+  }
+
   function recruitUnit(type, owner) {
     const def = UNIT_TYPES[type];
     const fac = owner === 'player' ? G.player : G.ai;
     const econ = calcFactionEconomy(owner);
-    if (countOwnerUnits(owner) >= econ.cpMax) return false;
+
+    if (type === 'ornithopter') {
+      if (countOrnithopters(owner) >= econ.orniMax) return false;
+    } else {
+      if (countMainArmy(owner) >= econ.cpMax) return false;
+    }
+    if (type === 'fedaykin' && owner === 'player' && !hasFremenAlly()) return false;
     if (fac.solari < def.cost) return false;
 
     fac.solari -= def.cost;
-    const base = G.regions[owner === 'player' ? 0 : 13];
+    const base = G.regions[owner === 'player' ? 0 : 19];
     const ang = Math.random() * Math.PI * 2;
-    const u = spawnUnit(G, owner, type, base.x + Math.cos(ang) * 44, base.y + Math.sin(ang) * 36);
+    const u = spawnUnit(G, owner, type, base.x + Math.cos(ang) * 56, base.y + Math.sin(ang) * 44);
     if (owner === 'player') {
       sfx.build();
       G.selectedUnitIds.clear();
@@ -1202,101 +1427,221 @@
     return true;
   }
 
-  // --- MI (Harkonnen-ház) vezérlés ---
+  // === TECH-FA LOGIKA ===
+  function selectTech(techId) {
+    const t = TECHS.find(x => x.id === techId);
+    if (!t || hasTech(t.id)) return;
+    if (t.req && !hasTech(t.req)) return;
+    G.player.activeTech = t.id;
+    G.player.techProgress = 0;
+    sfx.click();
+    renderTechModal();
+    updateHUD();
+  }
+
+  function renderTechModal() {
+    const grid = document.getElementById('tech-grid');
+    grid.innerHTML = '';
+    const branches = ['Gazdaság', 'Hadiipar', 'Államigazgatás', 'Sivatag és Felderítés'];
+    const mult = G.player.rates.techMult || 1;
+    const activeT = TECHS.find(t => t.id === G.player.activeTech);
+    document.getElementById('tech-status-sub').textContent = activeT
+      ? `Aktív kutatás: ${activeT.name} (${Math.floor((G.player.techProgress / activeT.days) * 100)}%) · Sebesség: ${Math.round(mult * 100)}%`
+      : `Kutatási sebesség: ${Math.round(mult * 100)}% — Kattints egy elérhető technológiára!`;
+
+    for (const br of branches) {
+      const col = document.createElement('div');
+      col.className = 'tech-col';
+      const colTechs = TECHS.filter(t => t.branch === br);
+      col.innerHTML = `<div class="tech-col-title" style="color:${colTechs[0].color}">${br}</div>`;
+
+      for (const t of colTechs) {
+        const done = hasTech(t.id);
+        const active = G.player.activeTech === t.id;
+        const locked = t.req && !hasTech(t.req);
+        const btn = document.createElement('button');
+        btn.className = 'tech-node' + (done ? ' done' : active ? ' active' : '');
+        btn.disabled = done || locked;
+        const effDays = (t.days / mult).toFixed(1);
+        const statusTxt = done ? '✓ Kifejlesztve' :
+                          active ? `Kutatás: ${Math.floor((G.player.techProgress / t.days) * 100)}%` :
+                          locked ? 'Előfeltétel szükséges' : `Idő: ~${effDays} nap`;
+        btn.innerHTML = `
+          <div class="tech-node-name">${t.name}</div>
+          <div class="tech-node-desc">${t.desc}</div>
+          <div class="tech-node-meta">${statusTxt}</div>
+        `;
+        if (!done && !locked) btn.onclick = () => selectTech(t.id);
+        col.appendChild(btn);
+      }
+      grid.appendChild(col);
+    }
+  }
+
+  // === MENTÉS / BETÖLTÉS (localStorage) ===
+  function saveGame(silent = false) {
+    if (!G || G.ended) return;
+    try {
+      const payload = {
+        ...G,
+        selectedUnitIds: Array.from(G.selectedUnitIds),
+        exploredGrid: Array.from(G.exploredGrid),
+        visibleGrid: undefined,
+        dragBox: null,
+        regions: G.regions.map(r => ({ ...r, poly: undefined, neighbors: undefined }))
+      };
+      localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+      if (!silent) {
+        sfx.click();
+        addLog(G, `Játék elmentve (${G.day}. nap).`, 'info');
+      }
+    } catch (err) {
+      if (!silent) addLog(G, 'Mentés sikertelen (tárolási hiba).', 'danger');
+    }
+  }
+
+  function hasSavedGame() {
+    try { return !!localStorage.getItem(SAVE_KEY); } catch (_) { return false; }
+  }
+
+  function loadGame() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return false;
+      const data = JSON.parse(raw);
+      data.selectedUnitIds = new Set(data.selectedUnitIds || []);
+      data.exploredGrid = new Uint8Array(data.exploredGrid || new Array(FOW_W * FOW_H).fill(0));
+      data.visibleGrid = new Uint8Array(FOW_W * FOW_H);
+      data.dragBox = null;
+      computeVoronoi(data.regions);
+      G = data;
+      updateVision(G);
+      document.getElementById('start-modal').classList.add('hidden');
+      document.getElementById('end-modal').classList.add('hidden');
+      document.getElementById('choam-slider').value = G.choamSellPct;
+      document.getElementById('choam-pct').textContent = G.choamSellPct + '%';
+      setSpeed(G.speed || 1);
+      renderLog();
+      updateInspector();
+      updateHUD();
+      addLog(G, `Mentett hadjárat betöltve (${G.day}. nap).`, 'info');
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // === HARKONNEN MI ===
   function updateAI(dt) {
     const ai = G.ai;
     const econ = calcFactionEconomy('ai');
     const dayFrac = dt / DAY_SECONDS;
-    ai.solari = Math.max(0, ai.solari + econ.solari * dayFrac * (G.difficulty === 'hard' ? 1.25 : 1.05));
+    ai.solari = Math.max(0, ai.solari + econ.solari * dayFrac * (G.difficulty === 'hard' ? 1.24 : 1.04));
     ai.plascrete += econ.plascrete * dayFrac * (G.difficulty === 'hard' ? 1.2 : 1.0);
     ai.spice += econ.spice * dayFrac;
     ai.authority += econ.authority * dayFrac;
-    ai.hegemony += econ.hegDay * dayFrac * (G.difficulty === 'hard' ? 1.15 : 0.96);
+    ai.hegemony += econ.hegDay * dayFrac * (G.difficulty === 'hard' ? 1.12 : 0.94);
 
     ai.thinkTimer -= dt;
     if (ai.thinkTimer <= 0) {
-      ai.thinkTimer = G.difficulty === 'hard' ? 3.5 : 5.2;
+      ai.thinkTimer = G.difficulty === 'hard' ? 3.8 : 5.4;
 
-      // 1. Építkezés saját tartományokban
+      // Carthag fővárosi fejlesztés
+      const carthag = G.regions[19];
+      if (carthag.buildings.length < 3 && ai.plascrete >= 165 && ai.solari >= 205) {
+        const capPool = ['cap_choam', 'cap_academy', 'cap_spaceport'];
+        const pick = capPool.find(k => !carthag.buildings.includes(k));
+        if (pick) buildInRegion(19, pick, 'ai');
+      }
+
+      // Tartományok fejlesztése és helyi milícia
       const aiRegs = G.regions.filter(r => r.owner === 'ai' && !r.isBase);
       for (const r of aiRegs) {
         if (r.buildings.length < 3) {
-          if (r.trait === 'spice' && !r.buildings.includes('refinery')) {
-            buildInRegion(r.id, 'refinery', 'ai');
-          } else if (econ.netWater < 4 && !r.buildings.includes('windtrap')) {
-            buildInRegion(r.id, 'windtrap', 'ai');
-          } else if (!r.buildings.includes('plascrete') && ai.plascrete < 150) {
-            buildInRegion(r.id, 'plascrete', 'ai');
-          } else if (!r.buildings.includes('barracks') && econ.cpMax < 11) {
-            buildInRegion(r.id, 'barracks', 'ai');
-          } else if (!r.buildings.includes('turret')) {
-            buildInRegion(r.id, 'turret', 'ai');
-          } else if (!r.buildings.includes('listening')) {
-            buildInRegion(r.id, 'listening', 'ai');
-          }
+          if (r.trait === 'spice' && !r.buildings.includes('refinery')) buildInRegion(r.id, 'refinery', 'ai');
+          else if (econ.netWater < 4 && !r.buildings.includes('windtrap')) buildInRegion(r.id, 'windtrap', 'ai');
+          else if (!r.buildings.includes('plascrete') && ai.plascrete < 160) buildInRegion(r.id, 'plascrete', 'ai');
+          else if (!r.buildings.includes('barracks') && econ.cpMax < 12) buildInRegion(r.id, 'barracks', 'ai');
+          else if (!r.buildings.includes('turret')) buildInRegion(r.id, 'turret', 'ai');
+          else if (!r.buildings.includes('listening')) buildInRegion(r.id, 'listening', 'ai');
         }
-        // Ha elpusztult a betakarítója, újraépíti
+        if (countLocalMilitia(r.id, 'ai') < 1 && ai.solari > 240) {
+          hireVillageMilitia(r.id, 'ai');
+        }
         if (r.harvester && r.harvester.destroyed && ai.solari >= 140) {
-          ai.solari -= 130;
-          r.harvester.destroyed = false;
-          r.harvester.recalled = false;
-          r.harvester.active = true;
+          ai.solari -= 130; r.harvester.destroyed = false; r.harvester.recalled = false; r.harvester.active = true;
         }
       }
 
-      // 2. Semleges szomszéd annektálása, ha tiszta
+      // Annektálás
       const neutralAdj = G.regions.filter(r => r.owner === 'neutral' && isAdjacentToOwner(r.id, 'ai'));
       for (const nr of neutralAdj) {
-        if (countMilitiaInRegion(nr.id) === 0) {
-          annexRegion(nr.id, 'ai');
-        }
+        if (countNeutralMilitia(nr.id) === 0) annexRegion(nr.id, 'ai');
       }
 
-      // 3. Toborzás
-      const aiUnits = G.units.filter(u => u.owner === 'ai');
-      if (aiUnits.length < econ.cpMax && ai.solari >= 165) {
+      // Sereg toborzás
+      const aiArmy = G.units.filter(u => u.owner === 'ai' && u.type !== 'village_militia');
+      if (aiArmy.length < econ.cpMax && ai.solari >= 165) {
         const pool = ['trooper', 'marksman', 'vanguard'];
         recruitUnit(pool[Math.floor(Math.random() * pool.length)], 'ai');
       }
 
-      // 4. Ha van tétlen egység, küldje semleges szomszéd tisztítására
-      const idleAi = aiUnits.filter(u => Math.hypot(u.tx - u.x, u.ty - u.y) < 18 && !u.targetUnitId);
+      // Semleges szomszéd tisztítása
+      const idleAi = aiArmy.filter(u => Math.hypot(u.tx - u.x, u.ty - u.y) < 22 && !u.targetUnitId);
       if (idleAi.length >= 2 && neutralAdj.length > 0) {
-        const targetReg = neutralAdj.sort((a, b) => (b.trait === 'spice' ? 1 : 0) - (a.trait === 'spice' ? 1 : 0))[0];
-        if (countMilitiaInRegion(targetReg.id) > 0) {
+        const tgt = neutralAdj.sort((a, b) => (b.trait === 'spice' ? 1 : 0) - (a.trait === 'spice' ? 1 : 0))[0];
+        if (countNeutralMilitia(tgt.id) > 0) {
           idleAi.slice(0, 3).forEach((u, idx) => {
-            u.tx = targetReg.x + (idx - 1) * 20;
-            u.ty = targetReg.y + (idx % 2 === 0 ? -15 : 15);
+            u.tx = tgt.x + (idx - 1) * 24;
+            u.ty = tgt.y + (idx % 2 === 0 ? -18 : 18);
           });
         }
       }
     }
 
-    // 5. Harkonnen támadó hullám a játékos ellen
+    // Roham a játékos ellen
     ai.attackTimer -= dt;
     if (ai.attackTimer <= 0) {
-      ai.attackTimer = G.difficulty === 'hard' ? 38 : 56;
-      const aiUnits = G.units.filter(u => u.owner === 'ai');
+      ai.attackTimer = G.difficulty === 'hard' ? 42 : 62;
+      const aiArmy = G.units.filter(u => u.owner === 'ai' && u.type !== 'village_militia');
       const playerRegs = G.regions.filter(r => r.owner === 'player');
-      if (aiUnits.length >= 3 && playerRegs.length > 0) {
-        // Legközelebbi játékos régió kiválasztása
-        const carthag = G.regions[13];
+      if (aiArmy.length >= 3 && playerRegs.length > 0) {
+        const carthag = G.regions[19];
         playerRegs.sort((a, b) => Math.hypot(a.x - carthag.x, a.y - carthag.y) - Math.hypot(b.x - carthag.x, b.y - carthag.y));
         const tgt = playerRegs[0];
-        const squad = aiUnits.slice(0, Math.min(aiUnits.length, G.difficulty === 'hard' ? 5 : 4));
+        const squad = aiArmy.slice(0, Math.min(aiArmy.length, G.difficulty === 'hard' ? 5 : 4));
         squad.forEach((u, idx) => {
           const ang = (idx / squad.length) * Math.PI * 2;
-          u.tx = tgt.x + Math.cos(ang) * 26;
-          u.ty = tgt.y + Math.sin(ang) * 26;
+          u.tx = tgt.x + Math.cos(ang) * 32;
+          u.ty = tgt.y + Math.sin(ang) * 32;
         });
-        addLog(G, `Harkonnen rohamosztag indult meg: ${tgt.name} irányába!`, 'danger', tgt.id);
+        addLog(G, `Figyelem: Harkonnen támadóoszlop közeledik (${tgt.name})!`, 'danger', tgt.id);
       }
     }
   }
 
-  // --- Szimuláció léptetése ---
+  // === SZIMULÁCIÓ LÉPTETÉSE ===
+  let visionTimer = 0;
+
   function step(dt) {
     if (!G || !G.running || G.ended) return;
+
+    // Kamera WASD/nyilak mozgatás (szünet alatt is működjön!)
+    const panSpd = 620 / G.cam.zoom;
+    if (keysHeld.has('KeyW') || keysHeld.has('ArrowUp'))    { G.cam.y -= panSpd * dt; clampCamera(); }
+    if (keysHeld.has('KeyS') || keysHeld.has('ArrowDown'))  { G.cam.y += panSpd * dt; clampCamera(); }
+    if (keysHeld.has('KeyA') || keysHeld.has('ArrowLeft'))  { G.cam.x -= panSpd * dt; clampCamera(); }
+    if (keysHeld.has('KeyD') || keysHeld.has('ArrowRight')) { G.cam.x += panSpd * dt; clampCamera(); }
+
+    // Lebegő homok- és fűszerpor animáció
+    const stormMult = G.storm.active ? 2.1 : 1.0;
+    for (const d of ambientDust) {
+      d.x += d.vx * stormMult * dt;
+      d.y += d.vy * stormMult * dt;
+      if (d.x > CW) d.x = -4;
+      if (d.y > CH) d.y = -4;
+    }
+
     const sdt = dt * G.speed;
     if (sdt <= 0) return;
 
@@ -1305,11 +1650,12 @@
     G.dayFloat += sdt / DAY_SECONDS;
     G.day = Math.floor(G.dayFloat);
 
-    // Gazdaság folyamatos frissítése
+    // Gazdaság
     const pEcon = calcFactionEconomy('player');
     G.player.rates = pEcon;
     G.player.water = pEcon.netWater;
     G.player.cpMax = pEcon.cpMax;
+    G.player.orniMax = pEcon.orniMax;
 
     const dayFrac = sdt / DAY_SECONDS;
     G.player.solari = Math.max(0, G.player.solari + pEcon.solari * dayFrac);
@@ -1318,12 +1664,44 @@
     G.player.authority += pEcon.authority * dayFrac;
     G.player.hegemony += pEcon.hegDay * dayFrac;
 
+    // Tech-fa kutatás haladása
+    if (G.player.activeTech) {
+      const tObj = TECHS.find(t => t.id === G.player.activeTech);
+      if (tObj) {
+        G.player.techProgress += dayFrac * pEcon.techMult;
+        if (G.player.techProgress >= tObj.days) {
+          G.player.techDone.push(tObj.id);
+          G.player.activeTech = null;
+          G.player.techProgress = 0;
+          G.player.hegemony += 400;
+          if (tObj.id === 'mil_2') {
+            for (const u of G.units) {
+              if (u.owner === 'player' && !UNIT_TYPES[u.type].isAir && !UNIT_TYPES[u.type].isLocal) {
+                u.maxHp = Math.round(UNIT_TYPES[u.type].hp * 1.22);
+                u.hp = Math.min(u.maxHp, u.hp + 35);
+              }
+            }
+          }
+          sfx.tech();
+          addLog(G, `Technológia kifejlesztve: ${tObj.name}! (+400 Heg)`, 'info');
+          if (!document.getElementById('tech-modal').classList.contains('hidden')) renderTechModal();
+        }
+      }
+    }
+
     // Napi események
     if (G.day > prevDay) {
-      // CHOAM árfolyam ingadozás
       G.choamRate = Math.max(1.5, Math.min(2.9, +(G.choamRate + (Math.random() - 0.5) * 0.22).toFixed(2)));
+      G.history.push({ day: G.day, pHeg: Math.floor(G.player.hegemony), aiHeg: Math.floor(G.ai.hegemony) });
+      if (G.history.length > 260) G.history.shift();
 
-      // Császári Fűszeradó ellenőrzés
+      // Automata mentés 5 naponta
+      if (G.day - G.lastAutoSaveDay >= 5) {
+        G.lastAutoSaveDay = G.day;
+        saveGame(true);
+      }
+
+      // Fűszeradó
       if (G.day >= G.taxDueDay) {
         if (G.player.spice >= G.taxAmount) {
           G.player.spice -= G.taxAmount;
@@ -1333,40 +1711,37 @@
         } else {
           G.player.hegemony = Math.max(0, G.player.hegemony - 1200);
           G.player.solari = Math.max(0, G.player.solari - 180);
-          addLog(G, `Nem tudtad kifizetni a Fűszeradót! -1200 Hegemónia, -180 Solari.`, 'danger');
+          addLog(G, `Elmaradt Fűszeradó! -1200 Hegemónia, -180 Solari.`, 'danger');
         }
         G.taxCycle++;
         G.taxDueDay += 30;
-        G.taxAmount = Math.round(240 + G.taxCycle * 110);
-      }
-
-      // 5 napos figyelmeztetés adó előtt
-      if (G.taxDueDay - G.day === 5) {
+        G.taxAmount = Math.round(240 + G.taxCycle * 115);
+      } else if (G.taxDueDay - G.day === 5) {
         addLog(G, `Figyelem: ${G.taxAmount} Fűszeradó esedékes 5 nap múlva!`, 'warn');
       }
     }
 
-    // Homokvihar logika
+    // Coriolis-homokvihar
     if (G.storm.active) {
       G.storm.x += G.storm.vx * sdt;
-      G.storm.y += Math.sin(G.time * 0.4) * 14 * sdt;
-      if (G.storm.x > W + 220) {
+      G.storm.y += Math.sin(G.time * 0.35) * 18 * sdt;
+      if (G.storm.x > WORLD_W + 260) {
         G.storm.active = false;
-        G.storm.nextIn = 34 + Math.random() * 25;
+        G.storm.nextIn = 38 + Math.random() * 26;
       }
     } else {
       G.storm.nextIn -= sdt;
       if (G.storm.nextIn <= 0) {
         G.storm.active = true;
-        G.storm.x = -160;
-        G.storm.y = 190 + Math.random() * 340;
-        addLog(G, 'Coriolis-homokvihar közeledik nyugat felől! Óvd az egységeid készletét.', 'warn');
+        G.storm.x = -200;
+        G.storm.y = 260 + Math.random() * (WORLD_H - 520);
+        addLog(G, 'Coriolis-homokvihar lépett be nyugatról!', 'warn');
       }
     }
 
-    // Régiók: Betakarítók, Homokféreg, Rakétaüteg, Foglalás
+    // Régiók: Betakarítók, Homokférgek, Rakétaüteg, Foglalás
+    const wormVibMult = hasTech('des_2') ? 0.65 : 1.0;
     for (const r of G.regions) {
-      // Betakarító visszatelepítése mentés után
       if (r.harvester && r.harvester.recalled && !r.harvester.destroyed) {
         r.harvester.recallTimer -= sdt;
         if (r.harvester.recallTimer <= 0) {
@@ -1375,94 +1750,87 @@
         }
       }
 
-      // Rezgés generálása (aktív betakarító + nyílt sivatagi egységek)
       let vibAdd = 0;
       if (r.harvester && r.harvester.active && !r.harvester.recalled && !r.harvester.destroyed) {
-        vibAdd += 4.3;
+        vibAdd += 4.2 * (r.owner === 'player' ? wormVibMult : 1.0);
       }
-      const movingUnitsHere = G.units.filter(u =>
-        u.owner !== 'neutral' &&
+      const movingGround = G.units.filter(u =>
+        u.owner !== 'neutral' && !UNIT_TYPES[u.type].isAir && u.type !== 'village_militia' &&
         getRegionAt(u.x, u.y) === r.id &&
-        Math.hypot(u.x - r.x, u.y - r.y) > 58 &&
-        Math.hypot(u.tx - u.x, u.ty - u.y) > 6
+        Math.hypot(u.x - r.x, u.y - r.y) > 72 &&
+        Math.hypot(u.tx - u.x, u.ty - u.y) > 8
       );
-      vibAdd += movingUnitsHere.length * 1.1;
+      vibAdd += movingGround.length * 0.95;
 
       if (r.wormTimer > 0) {
         r.wormTimer -= sdt;
-        // Automata visszahívás
         if (r.harvester && r.harvester.autoRecall && !r.harvester.recalled && !r.harvester.destroyed && r.wormTimer < 3.4) {
           recallHarvester(r.id);
         }
         if (r.wormTimer <= 0) {
-          // SHAI-HULUD TÁMADÁS!
-          r.wormBreachAnim = 1.6;
           r.vibration = 0;
-          sfx.breach();
-          G.effects.push({ type: 'worm', x: r.wormX, y: r.wormY, life: 1.5, maxLife: 1.5 });
+          if (isPosVisible(r.wormX, r.wormY)) sfx.breach();
+          G.effects.push({ type: 'worm', x: r.wormX, y: r.wormY, life: 1.6, maxLife: 1.6 });
+          spawnBurst(r.wormX, r.wormY, '#d99b52', 18);
 
-          if (r.harvester && !r.harvester.recalled && !r.harvester.destroyed && Math.hypot(r.harvester.x - r.wormX, r.harvester.y - r.wormY) < 60) {
+          if (r.harvester && !r.harvester.recalled && !r.harvester.destroyed && Math.hypot(r.harvester.x - r.wormX, r.harvester.y - r.wormY) < 68) {
             r.harvester.destroyed = true;
             if (r.owner === 'player') {
-              addLog(G, `SHAI-HULUD elnyelte a betakarítódat itt: ${r.name}!`, 'danger', r.id);
+              addLog(G, `SHAI-HULUD elnyelte a betakarítódat (${r.name})!`, 'danger', r.id);
               updateInspector();
             }
           }
-          // Nyílt sivatagban lévő egységek sérülése
           for (const u of G.units) {
-            if (Math.hypot(u.x - r.wormX, u.y - r.wormY) < 58 && Math.hypot(u.x - r.x, u.y - r.y) > 45) {
+            if (!UNIT_TYPES[u.type].isAir && Math.hypot(u.x - r.wormX, u.y - r.wormY) < 64 && Math.hypot(u.x - r.x, u.y - r.y) > 54) {
               u.hp -= u.maxHp * 0.55;
             }
           }
         }
-      } else {
-        if (vibAdd > 0) {
-          r.vibration += vibAdd * sdt;
-          if (r.vibration >= 100) {
-            r.vibration = 0;
-            r.wormTimer = 6.5;
-            if (r.harvester && !r.harvester.recalled && !r.harvester.destroyed) {
-              r.wormX = r.harvester.x;
-              r.wormY = r.harvester.y;
-            } else if (movingUnitsHere.length > 0) {
-              r.wormX = movingUnitsHere[0].x;
-              r.wormY = movingUnitsHere[0].y;
-            } else {
-              r.wormX = r.x + 55;
-              r.wormY = r.y + 35;
-            }
-            if (r.owner === 'player' || movingUnitsHere.some(u => u.owner === 'player')) {
-              sfx.worm();
-              addLog(G, `FÉREGJELZÉS (${r.name})! Nyomd meg az R gombot a betakarító mentéséhez!`, 'danger', r.id);
-            }
+      } else if (vibAdd > 0) {
+        r.vibration += vibAdd * sdt;
+        if (r.vibration >= 100) {
+          r.vibration = 0;
+          r.wormTimer = 6.5;
+          if (r.harvester && !r.harvester.recalled && !r.harvester.destroyed) {
+            r.wormX = r.harvester.x; r.wormY = r.harvester.y;
+          } else if (movingGround.length > 0) {
+            r.wormX = movingGround[0].x; r.wormY = movingGround[0].y;
+          } else {
+            r.wormX = r.x + 64; r.wormY = r.y + 42;
           }
-        } else {
-          r.vibration = Math.max(0, r.vibration - 5 * sdt);
+          if (r.owner === 'player' || movingGround.some(u => u.owner === 'player')) {
+            sfx.worm();
+            addLog(G, `FÉREGJELZÉS (${r.name})! Nyomd meg az R gombot a betakarító mentéséhez!`, 'danger', r.id);
+          }
         }
+      } else {
+        r.vibration = Math.max(0, r.vibration - 5 * sdt);
       }
 
-      if (r.wormBreachAnim > 0) r.wormBreachAnim = Math.max(0, r.wormBreachAnim - sdt);
-
-      // Védelmi Rakétaüteg és Főváros ágyúk
+      // Rakétaüteg és Főváros védelem
       if (r.owner !== 'neutral' && (r.isBase || r.buildings.includes('turret'))) {
         r.turretCd -= sdt;
         if (r.turretCd <= 0) {
-          const range = r.isBase ? 155 : 130;
-          const enemy = G.units.find(u => u.owner !== r.owner && u.owner !== 'neutral' && Math.hypot(u.x - r.x, u.y - r.y) <= range);
+          const range = r.isBase ? 185 : 155;
+          const enemy = G.units.find(u => u.owner !== r.owner && u.owner !== 'neutral' && !UNIT_TYPES[u.type].isAir && Math.hypot(u.x - r.x, u.y - r.y) <= range);
           if (enemy) {
-            r.turretCd = r.isBase ? 0.85 : 1.15;
-            const dmg = r.isBase ? 26 : 19;
-            G.projectiles.push({ x: r.x, y: r.y - 10, tx: enemy.x, ty: enemy.y, targetId: enemy.id, dmg, speed: 420, color: r.owner === 'player' ? '#58e68d' : '#ff6b6b' });
-            sfx.shot();
+            const cdMult = (r.owner === 'player' && hasTech('mil_3')) ? 0.78 : 1.0;
+            r.turretCd = (r.isBase ? 0.85 : 1.15) * cdMult;
+            G.projectiles.push({
+              x: r.x, y: r.y - 12, tx: enemy.x, ty: enemy.y, targetId: enemy.id,
+              dmg: r.isBase ? 28 : 20, speed: 460,
+              color: r.owner === 'player' ? '#58e68d' : '#ff6b6b'
+            });
+            if (isPosVisible(r.x, r.y)) sfx.shot();
           }
         }
       }
 
-      // Ellenséges falu elfoglalása (ha nincs védő és ellenséges egység áll a központnál)
+      // Ellenséges falu elfoglalása
       if (!r.isBase && r.owner !== 'neutral') {
         const opp = r.owner === 'player' ? 'ai' : 'player';
-        const defenders = G.units.filter(u => u.owner === r.owner && Math.hypot(u.x - r.x, u.y - r.y) < 95);
-        const attackers = G.units.filter(u => u.owner === opp && Math.hypot(u.x - r.x, u.y - r.y) < 75);
+        const defenders = G.units.filter(u => u.owner === r.owner && !UNIT_TYPES[u.type].isAir && Math.hypot(u.x - r.x, u.y - r.y) < 115);
+        const attackers = G.units.filter(u => u.owner === opp && !UNIT_TYPES[u.type].isAir && Math.hypot(u.x - r.x, u.y - r.y) < 88);
         if (defenders.length === 0 && attackers.length > 0) {
           r.captureBy = opp;
           r.captureProgress += (18 + attackers.length * 5) * sdt;
@@ -1471,15 +1839,16 @@
             r.owner = opp;
             r.buildings = r.buildings.filter(b => b !== 'turret');
             if (r.harvester) r.harvester.autoRecall = (opp === 'ai');
+            spawnBurst(r.x, r.y, opp === 'player' ? '#58e68d' : '#ff6b6b', 16);
             if (opp === 'player') {
               G.player.hegemony += 600;
               sfx.annex();
-              addLog(G, `Elfoglaltad a Harkonnen tartományt: ${r.name}! (+600 Hegemónia)`, 'good', r.id);
-              updateInspector();
+              addLog(G, `Elfoglaltad: ${r.name}! (+600 Hegemónia)`, 'good', r.id);
+              updateVision(G); updateInspector();
             } else {
               G.ai.hegemony += 600;
-              addLog(G, `A Harkonnen-ház elfoglalta tőled: ${r.name}!`, 'danger', r.id);
-              updateInspector();
+              addLog(G, `A Harkonnen-ház elfoglalta: ${r.name}!`, 'danger', r.id);
+              updateVision(G); updateInspector();
             }
           }
         } else {
@@ -1489,56 +1858,96 @@
       }
     }
 
-    // Egységek frissítése (mozgás, supply, harc)
+    // Egységek frissítése
+    const orniSpdMult = hasTech('des_1') ? 1.35 : 1.0;
+    const supplyDrainMult = hasTech('mil_1') ? 0.55 : 1.0;
+    const academyDmg = G.regions[0].buildings.includes('cap_academy') ? 1.15 : 1.0;
+    const aiAcademyDmg = G.regions[19].buildings.includes('cap_academy') ? 1.15 : 1.0;
+
     for (const u of G.units) {
       const def = UNIT_TYPES[u.type];
       u.cd = Math.max(0, u.cd - sdt);
+
+      // ORNITOPTER viselkedés
+      if (def.isAir) {
+        if (u.autoScout && Math.hypot(u.tx - u.x, u.ty - u.y) < 26) {
+          // Keressen felderítetlen régiót vagy fel nem fedezett Sietch-et
+          const unexp = G.regions.filter(r => !isPosExplored(r.x, r.y) || (r.sietch && !r.sietch.discovered));
+          if (unexp.length > 0) {
+            const pick = unexp.sort((a, b) => Math.hypot(a.x - u.x, a.y - u.y) - Math.hypot(b.x - u.x, b.y - u.y))[0];
+            if (pick.sietch && !pick.sietch.discovered) { u.tx = pick.sietch.x; u.ty = pick.sietch.y; }
+            else { u.tx = pick.x; u.ty = pick.y; }
+          } else {
+            // Véletlen járőrözés a térképen
+            const rnd = G.regions[Math.floor(Math.random() * G.regions.length)];
+            u.tx = rnd.x; u.ty = rnd.y;
+          }
+        }
+        const dist = Math.hypot(u.tx - u.x, u.ty - u.y);
+        if (dist > 6) {
+          const inStorm = G.storm.active && Math.hypot(u.x - G.storm.x, u.y - G.storm.y) < G.storm.radius;
+          const spd = def.speed * (u.owner === 'player' ? orniSpdMult : 1) * (inStorm ? 0.72 : 1);
+          u.angle = Math.atan2(u.ty - u.y, u.tx - u.x);
+          u.x += ((u.tx - u.x) / dist) * spd * sdt;
+          u.y += ((u.ty - u.y) / dist) * spd * sdt;
+        }
+        continue;
+      }
 
       const regId = getRegionAt(u.x, u.y);
       const reg = G.regions[regId];
       const inStorm = G.storm.active && Math.hypot(u.x - G.storm.x, u.y - G.storm.y) < G.storm.radius;
 
-      // Supply (vízkészlet) és gyógyulás
-      if (u.owner !== 'neutral') {
+      // Vízkészlet és gyógyulás
+      if (u.owner !== 'neutral' && !def.isLocal) {
         if (reg.owner === u.owner && !inStorm) {
           u.supply = Math.min(100, u.supply + 20 * sdt);
-          if (u.owner === 'ai' || G.player.water >= 0) {
-            u.hp = Math.min(u.maxHp, u.hp + 7 * sdt);
-          }
+          if (u.owner === 'ai' || G.player.water >= 0) u.hp = Math.min(u.maxHp, u.hp + 7.5 * sdt);
         } else {
-          const drain = inStorm ? 9.5 : 2.8;
+          const drain = (inStorm ? 9.5 : 2.6) * (u.owner === 'player' ? supplyDrainMult : 1);
           u.supply = Math.max(0, u.supply - drain * sdt);
-          if (u.supply <= 0) {
-            u.hp -= 4.2 * sdt;
-          }
+          if (u.supply <= 0) u.hp -= 4.0 * sdt;
         }
+      } else if (def.isLocal) {
+        u.hp = Math.min(u.maxHp, u.hp + 4 * sdt);
       }
 
       // Célpont keresés
       let target = null;
       if (u.targetUnitId) {
-        target = G.units.find(e => e.id === u.targetUnitId && e.hp > 0);
+        target = G.units.find(e => e.id === u.targetUnitId && e.hp > 0 && !UNIT_TYPES[e.type].isAir);
         if (!target) u.targetUnitId = null;
       }
 
       if (!target) {
-        const aggroRange = u.owner === 'neutral' ? 95 : Math.max(def.range + 40, 125);
+        const isGuard = (u.owner === 'neutral' || def.isLocal);
+        const homeR = isGuard ? G.regions[u.homeRegionId] : null;
+        const aggroRange = isGuard ? 135 : Math.max(def.range + 45, 135);
         let bestDist = aggroRange;
         for (const e of G.units) {
-          if (e.owner === u.owner || e.hp <= 0) continue;
-          if (u.owner === 'neutral' && Math.hypot(e.x - G.regions[u.homeRegionId].x, e.y - G.regions[u.homeRegionId].y) > 105) continue;
+          if (e.owner === u.owner || e.hp <= 0 || UNIT_TYPES[e.type].isAir) continue;
+          if (isGuard && Math.hypot(e.x - homeR.x, e.y - homeR.y) > 145) continue;
+          if (u.owner === 'player' && !isPosVisible(e.x, e.y)) continue;
           const d = Math.hypot(e.x - u.x, e.y - u.y);
           if (d < bestDist) { bestDist = d; target = e; }
         }
       }
 
-      // Ellenséges főváros támadása, ha közel van
+      // Ellenséges főváros támadása
       let targetBase = null;
-      if (!target && u.owner !== 'neutral') {
-        const enemyBase = G.regions[u.owner === 'player' ? 13 : 0];
-        if (Math.hypot(u.x - enemyBase.x, u.y - enemyBase.y) <= def.range + 42) {
-          targetBase = enemyBase;
-        }
+      if (!target && u.owner !== 'neutral' && !def.isLocal) {
+        const enemyBase = G.regions[u.owner === 'player' ? 19 : 0];
+        if (Math.hypot(u.x - enemyBase.x, u.y - enemyBase.y) <= def.range + 46) targetBase = enemyBase;
+      }
+
+      // Sebzés szorzók
+      let dmg = def.dmg;
+      if (u.owner === 'player') {
+        dmg *= academyDmg;
+        if (u.type === 'village_militia' && hasTech('mil_3')) dmg *= 1.35;
+        if (u.type === 'fedaykin' && hasTech('des_3')) dmg *= 1.25;
+      } else if (u.owner === 'ai') {
+        dmg *= aiAcademyDmg;
       }
 
       const distToOrder = Math.hypot(u.tx - u.x, u.ty - u.y);
@@ -1549,57 +1958,59 @@
           if (u.cd <= 0) {
             u.cd = def.cd;
             if (def.range > 60) {
-              G.projectiles.push({ x: u.x, y: u.y, tx: target.x, ty: target.y, targetId: target.id, dmg: def.dmg, speed: 460, color: u.owner === 'player' ? '#7bed9f' : '#ff7f50' });
-              sfx.shot();
+              G.projectiles.push({
+                x: u.x, y: u.y, tx: target.x, ty: target.y, targetId: target.id,
+                dmg, speed: 480, color: u.owner === 'player' ? '#7bed9f' : '#ff7f50'
+              });
+              if (isPosVisible(u.x, u.y)) sfx.shot();
             } else {
-              target.hp -= def.dmg;
+              target.hp -= dmg;
               G.effects.push({ type: 'slash', x: (u.x + target.x) / 2, y: (u.y + target.y) / 2, life: 0.22, maxLife: 0.22 });
             }
           }
-        } else if (u.targetUnitId || distToOrder < 14 || u.owner === 'neutral') {
-          const spd = def.speed * (inStorm ? 0.6 : 1);
+        } else if (u.targetUnitId || distToOrder < 16 || u.owner === 'neutral' || def.isLocal) {
+          const spd = def.speed * (inStorm ? 0.62 : 1);
           u.x += ((target.x - u.x) / dist) * spd * sdt;
           u.y += ((target.y - u.y) / dist) * spd * sdt;
         } else {
-          // Mozgási parancs végrehajtása közben halad
-          const spd = def.speed * (inStorm ? 0.6 : 1);
+          const spd = def.speed * (inStorm ? 0.62 : 1);
           u.x += ((u.tx - u.x) / distToOrder) * spd * sdt;
           u.y += ((u.ty - u.y) / distToOrder) * spd * sdt;
         }
       } else if (targetBase) {
         if (u.cd <= 0) {
           u.cd = def.cd;
-          targetBase.baseHp = Math.max(0, targetBase.baseHp - def.dmg);
-          G.effects.push({ type: 'slash', x: targetBase.x + (Math.random() - 0.5) * 30, y: targetBase.y + (Math.random() - 0.5) * 30, life: 0.25, maxLife: 0.25 });
+          targetBase.baseHp = Math.max(0, targetBase.baseHp - dmg);
+          G.effects.push({ type: 'slash', x: targetBase.x + (Math.random() - 0.5) * 34, y: targetBase.y + (Math.random() - 0.5) * 34, life: 0.25, maxLife: 0.25 });
         }
-      } else if (distToOrder > 4) {
-        const spd = def.speed * (inStorm ? 0.6 : 1);
+      } else if (distToOrder > 5 && !def.isLocal) {
+        const spd = def.speed * (inStorm ? 0.62 : 1);
         u.x += ((u.tx - u.x) / distToOrder) * spd * sdt;
         u.y += ((u.ty - u.y) / distToOrder) * spd * sdt;
-      } else if (u.owner === 'neutral') {
-        // Milícia térjen vissza a falujához
+      } else if (u.owner === 'neutral' || def.isLocal) {
         const hr = G.regions[u.homeRegionId];
-        const hd = Math.hypot(hr.x - u.x, hr.y - u.y);
-        if (hd > 45) {
-          u.x += ((hr.x - u.x) / hd) * def.speed * 0.7 * sdt;
-          u.y += ((hr.y - u.y) / hd) * def.speed * 0.7 * sdt;
+        if (hr) {
+          const hd = Math.hypot(hr.x - u.x, hr.y - u.y);
+          if (hd > 48) {
+            u.x += ((hr.x - u.x) / hd) * def.speed * 0.75 * sdt;
+            u.y += ((hr.y - u.y) / hd) * def.speed * 0.75 * sdt;
+          }
         }
       }
 
-      // Egységek lágy szétválasztása (ne csússzanak teljesen egymásra)
+      // Lágy ütközés-szétválasztás
       for (const o of G.units) {
-        if (o === u || o.hp <= 0) continue;
+        if (o === u || o.hp <= 0 || UNIT_TYPES[o.type].isAir) continue;
         const dx = u.x - o.x, dy = u.y - o.y;
         const d = Math.hypot(dx, dy);
-        if (d > 0.1 && d < 18) {
-          const push = (18 - d) * 1.4 * sdt;
-          u.x += (dx / d) * push;
-          u.y += (dy / d) * push;
+        if (d > 0.1 && d < 20) {
+          const push = (20 - d) * 1.5 * sdt;
+          u.x += (dx / d) * push; u.y += (dy / d) * push;
         }
       }
 
-      u.x = Math.max(35, Math.min(W - 35, u.x));
-      u.y = Math.max(68, Math.min(660, u.y));
+      u.x = Math.max(40, Math.min(WORLD_W - 40, u.x));
+      u.y = Math.max(40, Math.min(WORLD_H - 40, u.y));
     }
 
     // Lövedékek
@@ -1609,7 +2020,7 @@
       if (tgt) { p.tx = tgt.x; p.ty = tgt.y; }
       const dx = p.tx - p.x, dy = p.ty - p.y;
       const dist = Math.hypot(dx, dy);
-      if (dist < p.speed * sdt + 6) {
+      if (dist < p.speed * sdt + 7) {
         if (tgt) tgt.hp -= p.dmg;
         G.effects.push({ type: 'hit', x: p.tx, y: p.ty, color: p.color, life: 0.18, maxLife: 0.18 });
         G.projectiles.splice(i, 1);
@@ -1625,34 +2036,52 @@
       if (G.units[i].hp <= 0) {
         const dead = G.units[i];
         G.selectedUnitIds.delete(dead.id);
-        G.effects.push({ type: 'hit', x: dead.x, y: dead.y, color: '#ff6b6b', life: 0.35, maxLife: 0.35 });
+        spawnBurst(dead.x, dead.y, '#ff7675', 8);
         G.units.splice(i, 1);
         unitsChanged = true;
       }
     }
-    if (unitsChanged) {
-      updateSelectedUnitsUI();
-      updateInspector();
-    }
+    if (unitsChanged) { updateSelectedUnitsUI(); updateInspector(); }
 
-    // Vizuális effektek élettartama
+    // Effektek frissítése
     for (let i = G.effects.length - 1; i >= 0; i--) {
-      G.effects[i].life -= sdt;
-      if (G.effects[i].life <= 0) G.effects.splice(i, 1);
+      const ef = G.effects[i];
+      ef.life -= sdt;
+      if (ef.type === 'particle') {
+        ef.x += ef.vx * sdt; ef.y += ef.vy * sdt;
+      }
+      if (ef.life <= 0) G.effects.splice(i, 1);
     }
 
-    // MI frissítés
-    updateAI(sdt);
+    // Látótér (Fog of War) periodikus frissítése
+    visionTimer += sdt;
+    if (visionTimer >= 0.12) {
+      visionTimer = 0;
+      updateVision(G);
+    }
 
-    // Győzelem / Vereség ellenőrzés
+    updateAI(sdt);
     checkEndConditions();
   }
 
+  function spawnBurst(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 28 + Math.random() * 68;
+      G.effects.push({
+        type: 'particle', x, y,
+        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+        color, size: 2 + Math.random() * 2.6,
+        life: 0.35 + Math.random() * 0.35, maxLife: 0.7
+      });
+    }
+  }
+
   function checkEndConditions() {
-    if (G.regions[13].baseHp <= 0) {
-      endGame(true, 'KATONAI GYŐZELEM', 'Carthag elesett! A Harkonnen-ház megsemmisítő vereséget szenvedett az Arrakison.');
+    if (G.regions[19].baseHp <= 0) {
+      endGame(true, 'KATONAI GYŐZELEM', 'Carthag elpusztult! Az Atreides-ház teljes katonai győzelmet aratott.');
     } else if (G.player.hegemony >= HEG_GOAL) {
-      endGame(true, 'HEGEMÓNIA GYŐZELEM', 'Az Atreides-ház elérte a 20 000 Hegemónia pontot, és a Landsraad elismerte uralmát.');
+      endGame(true, 'HEGEMÓNIA GYŐZELEM', 'Elérted a 20 000 Hegemónia pontot! A Landsraad elismeri az Atreides-uralmat.');
     } else if (G.regions[0].baseHp <= 0) {
       endGame(false, 'VERESÉG', 'Arrakeen elbukott a Harkonnen ostrom alatt.');
     } else if (G.ai.hegemony >= HEG_GOAL) {
@@ -1661,338 +2090,458 @@
   }
 
   function endGame(won, title, desc) {
-    G.ended = true;
-    G.running = false;
+    G.ended = true; G.running = false;
+    try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
     document.getElementById('end-title').textContent = title;
     document.getElementById('end-title').style.color = won ? '#58e68d' : '#ff6b6b';
     document.getElementById('end-desc').textContent = desc;
     document.getElementById('end-stats').innerHTML =
-      `Eltelt idő: <strong>${G.day} nap</strong> · Birtokolt tartományok: <strong>${G.regions.filter(r => r.owner === 'player').length} / 14</strong> · Atreides Hegemónia: <strong>${Math.floor(G.player.hegemony)}</strong>`;
+      `Eltelt idő: <strong>${G.day} nap</strong> · Tartományok: <strong>${G.regions.filter(r => r.owner === 'player').length}/20</strong> · Kifejlesztett Tech: <strong>${G.player.techDone.length}/12</strong> · Atreides Hegemónia: <strong>${Math.floor(G.player.hegemony)}</strong>`;
     document.getElementById('end-modal').classList.remove('hidden');
+    drawEndChart();
   }
 
-  // --- Kirajzolás (Canvas 1600×900) ---
+  function drawEndChart() {
+    const c = document.getElementById('end-chart');
+    const cctx = c.getContext('2d');
+    const w = c.width, h = c.height;
+    cctx.fillStyle = '#120c08';
+    cctx.fillRect(0, 0, w, h);
+
+    const hist = G.history;
+    if (!hist || hist.length < 2) return;
+    const maxVal = Math.max(HEG_GOAL, ...hist.map(p => Math.max(p.pHeg, p.aiHeg)));
+    const padL = 52, padR = 18, padT = 20, padB = 26;
+
+    // Rácsvonalak
+    cctx.strokeStyle = 'rgba(140,102,51,0.28)';
+    cctx.fillStyle = '#a69276';
+    cctx.font = '11px Segoe UI';
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + (i / 4) * (h - padT - padB);
+      cctx.beginPath(); cctx.moveTo(padL, y); cctx.lineTo(w - padR, y); cctx.stroke();
+      cctx.fillText(Math.round(maxVal * (1 - i / 4)), 6, y + 4);
+    }
+
+    const plotLine = (key, color) => {
+      cctx.strokeStyle = color;
+      cctx.lineWidth = 2.5;
+      cctx.beginPath();
+      hist.forEach((pt, idx) => {
+        const x = padL + (idx / (hist.length - 1)) * (w - padL - padR);
+        const y = padT + (1 - pt[key] / maxVal) * (h - padT - padB);
+        if (idx === 0) cctx.moveTo(x, y); else cctx.lineTo(x, y);
+      });
+      cctx.stroke();
+    };
+
+    plotLine('aiHeg', '#e74c3c');
+    plotLine('pHeg', '#2ecc71');
+
+    cctx.fillStyle = '#58e68d'; cctx.fillText('■ Atreides Hegemónia', padL + 10, 14);
+    cctx.fillStyle = '#ff7675'; cctx.fillText('■ Harkonnen Hegemónia', padL + 150, 14);
+    cctx.fillStyle = '#a69276'; cctx.fillText(`1. nap → ${G.day}. nap`, w - 115, h - 7);
+  }
+
+  // === KIRAJZOLÁS (VILÁG + KÖD + MINITÉRKÉP) ===
   function render() {
-    ctx.drawImage(sandTex, 0, 0);
+    ctx.fillStyle = '#18100a';
+    ctx.fillRect(0, 0, CW, CH);
     if (!G) return;
 
-    // 1. Voronoi tartományok
+    ctx.save();
+    ctx.translate(CW / 2, CH / 2);
+    ctx.scale(G.cam.zoom, G.cam.zoom);
+    ctx.translate(-G.cam.x, -G.cam.y);
+
+    // 1. Sivatag háttér
+    ctx.drawImage(sandTex, 0, 0);
+
+    // 2. Voronoi régiók
     for (const r of G.regions) {
       if (r.poly.length < 3) continue;
+      const exp = isPosExplored(r.x, r.y);
       ctx.beginPath();
       ctx.moveTo(r.poly[0].x, r.poly[0].y);
       for (let i = 1; i < r.poly.length; i++) ctx.lineTo(r.poly[i].x, r.poly[i].y);
       ctx.closePath();
 
-      if (r.owner === 'player') ctx.fillStyle = 'rgba(39, 174, 96, 0.22)';
-      else if (r.owner === 'ai') ctx.fillStyle = 'rgba(214, 48, 49, 0.24)';
-      else ctx.fillStyle = 'rgba(28, 18, 10, 0.08)';
-      ctx.fill();
+      if (exp) {
+        if (r.owner === 'player') ctx.fillStyle = 'rgba(39, 174, 96, 0.22)';
+        else if (r.owner === 'ai') ctx.fillStyle = 'rgba(214, 48, 49, 0.24)';
+        else ctx.fillStyle = 'rgba(28, 18, 10, 0.08)';
+        ctx.fill();
+      }
 
-      // Kiválasztott vagy hover kiemelés
       if (r.id === G.selectedRegionId) {
         ctx.fillStyle = 'rgba(255, 224, 150, 0.14)';
         ctx.fill();
         ctx.strokeStyle = '#ffd166';
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 3 / G.cam.zoom;
       } else if (r.id === G.hoverRegionId) {
-        ctx.strokeStyle = 'rgba(255, 225, 170, 0.65)';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(255, 225, 170, 0.6)';
+        ctx.lineWidth = 2 / G.cam.zoom;
       } else {
-        ctx.strokeStyle = r.owner === 'player' ? 'rgba(88, 230, 141, 0.55)' :
-                          r.owner === 'ai' ? 'rgba(255, 118, 117, 0.55)' :
-                          'rgba(70, 44, 22, 0.45)';
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = !exp ? 'rgba(60, 40, 22, 0.32)' :
+                          r.owner === 'player' ? 'rgba(88, 230, 141, 0.55)' :
+                          r.owner === 'ai' ? 'rgba(255, 118, 117, 0.55)' : 'rgba(70, 44, 22, 0.48)';
+        ctx.lineWidth = 1.5 / G.cam.zoom;
       }
       ctx.stroke();
 
-      // Fűszermező csillogás
-      if (r.spicePos) {
+      // Fűszermező (csak ha felderített)
+      if (r.spicePos && isPosExplored(r.spicePos.x, r.spicePos.y)) {
         const pulse = 0.78 + Math.sin(G.time * 3 + r.id) * 0.18;
-        const sg = ctx.createRadialGradient(r.spicePos.x, r.spicePos.y, 4, r.spicePos.x, r.spicePos.y, 38);
+        const sg = ctx.createRadialGradient(r.spicePos.x, r.spicePos.y, 4, r.spicePos.x, r.spicePos.y, 44);
         sg.addColorStop(0, `rgba(217, 102, 255, ${0.58 * pulse})`);
-        sg.addColorStop(0.55, `rgba(180, 70, 140, ${0.26 * pulse})`);
+        sg.addColorStop(0.55, `rgba(180, 70, 140, ${0.24 * pulse})`);
         sg.addColorStop(1, 'rgba(180, 70, 140, 0)');
         ctx.fillStyle = sg;
-        ctx.beginPath();
-        ctx.arc(r.spicePos.x, r.spicePos.y, 38, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(r.spicePos.x, r.spicePos.y, 44, 0, Math.PI * 2); ctx.fill();
 
-        // Betakarító kirajzolása
-        if (r.harvester && !r.harvester.destroyed && !r.harvester.recalled) {
-          const hx = r.harvester.x + Math.cos(G.time * 0.8 + r.id) * 6;
-          const hy = r.harvester.y + Math.sin(G.time * 0.6 + r.id) * 4;
+        if (r.harvester && !r.harvester.destroyed && !r.harvester.recalled && isPosVisible(r.harvester.x, r.harvester.y)) {
+          const hx = r.harvester.x + Math.cos(G.time * 0.8 + r.id) * 7;
+          const hy = r.harvester.y + Math.sin(G.time * 0.6 + r.id) * 5;
           ctx.save();
           ctx.translate(hx, hy);
           ctx.fillStyle = '#3b2c20';
           ctx.strokeStyle = r.owner === 'player' ? '#58e68d' : '#ff7675';
           ctx.lineWidth = 2;
-          ctx.fillRect(-13, -7, 26, 14);
-          ctx.strokeRect(-13, -7, 26, 14);
-          // Fűszerpor csóva
+          ctx.fillRect(-14, -8, 28, 16);
+          ctx.strokeRect(-14, -8, 28, 16);
           ctx.fillStyle = 'rgba(224, 130, 255, 0.55)';
-          ctx.beginPath();
-          ctx.arc(-16, 0, 5 + Math.sin(G.time * 8) * 2, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(-18, 0, 5 + Math.sin(G.time * 8) * 2, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
       }
 
-      // Féregjelzés gyűrűk
-      if (r.wormTimer > 0) {
+      // Rejtett Sietch ikon (csak felfedezés után)
+      if (r.sietch && r.sietch.discovered) {
+        const s = r.sietch;
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.fillStyle = s.allied ? 'rgba(0, 210, 211, 0.25)' : 'rgba(56, 189, 248, 0.22)';
+        ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#102533';
+        ctx.strokeStyle = s.allied ? '#00d2d3' : '#38bdf8';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(0, -13); ctx.lineTo(13, 0); ctx.lineTo(0, 13); ctx.lineTo(-13, 0);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#d4f5ff';
+        ctx.font = 'bold 11px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText(s.name, 0, 24);
+        ctx.restore();
+      }
+
+      // Féregjelzés
+      if (r.wormTimer > 0 && isPosVisible(r.wormX, r.wormY)) {
         const t = (G.time * 2.4) % 1;
         ctx.save();
         ctx.strokeStyle = `rgba(255, 196, 61, ${1 - t})`;
         ctx.lineWidth = 3.5;
-        ctx.beginPath();
-        ctx.arc(r.wormX, r.wormY, 12 + t * 56, 0, Math.PI * 2);
-        ctx.stroke();
-
+        ctx.beginPath(); ctx.arc(r.wormX, r.wormY, 14 + t * 62, 0, Math.PI * 2); ctx.stroke();
         ctx.fillStyle = '#ffd166';
-        ctx.font = 'bold 13px Segoe UI';
+        ctx.font = 'bold 14px Segoe UI';
         ctx.textAlign = 'center';
-        ctx.fillText(`⚠ FÉREG ${r.wormTimer.toFixed(1)}s`, r.wormX, r.wormY - 26);
+        ctx.fillText(`⚠ FÉREG ${r.wormTimer.toFixed(1)}s`, r.wormX, r.wormY - 28);
         ctx.restore();
       }
 
-      // Település / Főváros központ
-      drawHub(r);
+      if (exp) drawHub(r);
     }
 
-    // 2. Egységek
-    for (const u of G.units) {
-      const def = UNIT_TYPES[u.type];
-      const isSel = G.selectedUnitIds.has(u.id);
-
-      // Kijelölt egység mozgási vonala
-      if (isSel && Math.hypot(u.tx - u.x, u.ty - u.y) > 8) {
-        ctx.strokeStyle = 'rgba(88, 230, 141, 0.5)';
-        ctx.setLineDash([5, 5]);
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(u.x, u.y);
-        ctx.lineTo(u.tx, u.ty);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-
-      // Kijelölő gyűrű
-      if (isSel) {
-        ctx.strokeStyle = '#fff59d';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.arc(u.x, u.y, def.radius + 5, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      // Egység test
-      ctx.fillStyle = u.owner === 'player' ? def.color : u.owner === 'ai' ? def.aiColor : '#ccb085';
-      ctx.strokeStyle = '#120c08';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      if (u.type === 'vanguard') {
-        ctx.rect(u.x - def.radius, u.y - def.radius, def.radius * 2, def.radius * 2);
-      } else if (u.type === 'marksman') {
-        ctx.moveTo(u.x, u.y - def.radius - 2);
-        ctx.lineTo(u.x + def.radius + 1, u.y + def.radius);
-        ctx.lineTo(u.x - def.radius - 1, u.y + def.radius);
-        ctx.closePath();
-      } else {
-        ctx.arc(u.x, u.y, def.radius, 0, Math.PI * 2);
-      }
-      ctx.fill();
-      ctx.stroke();
-
-      // HP és Készlet csík
-      const bw = 24;
-      ctx.fillStyle = 'rgba(0,0,0,0.65)';
-      ctx.fillRect(u.x - bw / 2, u.y - def.radius - 10, bw, 4);
-      ctx.fillStyle = u.owner === 'player' ? '#2ecc71' : u.owner === 'ai' ? '#ff5252' : '#f1c40f';
-      ctx.fillRect(u.x - bw / 2, u.y - def.radius - 10, bw * Math.max(0, u.hp / u.maxHp), 4);
-
-      if (u.owner === 'player') {
-        ctx.fillStyle = '#38bdf8';
-        ctx.fillRect(u.x - bw / 2, u.y - def.radius - 5.5, bw * (u.supply / 100), 2);
-      }
+    // 3. Egységek (földi egységek előbb, ornitopterek felül)
+    const sortedUnits = [...G.units].sort((a, b) => (UNIT_TYPES[a.type].isAir ? 1 : 0) - (UNIT_TYPES[b.type].isAir ? 1 : 0));
+    for (const u of sortedUnits) {
+      if (u.owner !== 'player' && !isPosVisible(u.x, u.y)) continue;
+      drawUnit(u);
     }
 
-    // 3. Lövedékek
+    // 4. Lövedékek
     for (const p of G.projectiles) {
+      if (!isPosVisible(p.x, p.y)) continue;
       ctx.strokeStyle = p.color;
       ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.moveTo(p.x, p.y);
+      ctx.beginPath(); ctx.moveTo(p.x, p.y);
       const ang = Math.atan2(p.ty - p.y, p.tx - p.x);
-      ctx.lineTo(p.x - Math.cos(ang) * 12, p.y - Math.sin(ang) * 12);
+      ctx.lineTo(p.x - Math.cos(ang) * 14, p.y - Math.sin(ang) * 14);
       ctx.stroke();
     }
 
-    // 4. Vizuális effektek
+    // 5. Effektek
     for (const ef of G.effects) {
+      if (!isPosExplored(ef.x, ef.y)) continue;
       const k = 1 - ef.life / ef.maxLife;
       ctx.save();
       if (ef.type === 'ring') {
-        ctx.strokeStyle = ef.color;
-        ctx.globalAlpha = 1 - k;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(ef.x, ef.y, ef.r + k * (ef.maxR - ef.r), 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.strokeStyle = ef.color; ctx.globalAlpha = 1 - k; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(ef.x, ef.y, ef.r + k * (ef.maxR - ef.r), 0, Math.PI * 2); ctx.stroke();
       } else if (ef.type === 'hit') {
-        ctx.fillStyle = ef.color;
-        ctx.globalAlpha = 1 - k;
-        ctx.beginPath();
-        ctx.arc(ef.x, ef.y, 4 + k * 10, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillStyle = ef.color; ctx.globalAlpha = 1 - k;
+        ctx.beginPath(); ctx.arc(ef.x, ef.y, 4 + k * 11, 0, Math.PI * 2); ctx.fill();
+      } else if (ef.type === 'particle') {
+        ctx.fillStyle = ef.color; ctx.globalAlpha = 1 - k;
+        ctx.fillRect(ef.x, ef.y, ef.size, ef.size);
       } else if (ef.type === 'slash') {
-        ctx.strokeStyle = '#fff5cc';
-        ctx.globalAlpha = 1 - k;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(ef.x - 8, ef.y - 8);
-        ctx.lineTo(ef.x + 8, ef.y + 8);
-        ctx.stroke();
+        ctx.strokeStyle = '#fff5cc'; ctx.globalAlpha = 1 - k; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(ef.x - 9, ef.y - 9); ctx.lineTo(ef.x + 9, ef.y + 9); ctx.stroke();
       } else if (ef.type === 'worm') {
-        // Shai-Hulud száj animáció
-        const rad = 22 + Math.sin(k * Math.PI) * 32;
-        ctx.fillStyle = '#29170b';
-        ctx.strokeStyle = '#e0a96d';
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        ctx.arc(ef.x, ef.y, rad, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        // Fogak
-        ctx.strokeStyle = '#fff3d6';
-        ctx.lineWidth = 2;
+        const rad = 26 + Math.sin(k * Math.PI) * 38;
+        ctx.fillStyle = '#29170b'; ctx.strokeStyle = '#e0a96d'; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(ef.x, ef.y, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#fff3d6'; ctx.lineWidth = 2;
         for (let a = 0; a < 12; a++) {
           const ang = (a / 12) * Math.PI * 2 + k * 2;
           ctx.beginPath();
           ctx.moveTo(ef.x + Math.cos(ang) * rad, ef.y + Math.sin(ang) * rad);
-          ctx.lineTo(ef.x + Math.cos(ang) * (rad * 0.45), ef.y + Math.sin(ang) * (rad * 0.45));
+          ctx.lineTo(ef.x + Math.cos(ang) * (rad * 0.42), ef.y + Math.sin(ang) * (rad * 0.42));
           ctx.stroke();
         }
       } else if (ef.type === 'carryall') {
-        const cy = ef.y - k * 65;
-        ctx.strokeStyle = '#ffeaa7';
-        ctx.fillStyle = '#554433';
-        ctx.globalAlpha = 1 - k * 0.7;
-        ctx.beginPath();
-        ctx.ellipse(ef.x, cy, 18, 6, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        const cy = ef.y - k * 75;
+        ctx.strokeStyle = '#ffeaa7'; ctx.fillStyle = '#554433'; ctx.globalAlpha = 1 - k * 0.7;
+        ctx.beginPath(); ctx.ellipse(ef.x, cy, 20, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
       ctx.restore();
     }
 
-    // 5. Homokvihar réteg
+    // 6. Coriolis-homokvihar (látható területen vagy lágyan a köd alatt)
     if (G.storm.active) {
-      const sg = ctx.createRadialGradient(G.storm.x, G.storm.y, 15, G.storm.x, G.storm.y, G.storm.radius);
-      sg.addColorStop(0, 'rgba(186, 118, 52, 0.68)');
-      sg.addColorStop(0.65, 'rgba(160, 95, 38, 0.42)');
-      sg.addColorStop(1, 'rgba(160, 95, 38, 0)');
+      const sg = ctx.createRadialGradient(G.storm.x, G.storm.y, 18, G.storm.x, G.storm.y, G.storm.radius);
+      sg.addColorStop(0, 'rgba(195, 125, 55, 0.72)');
+      sg.addColorStop(0.65, 'rgba(165, 98, 40, 0.44)');
+      sg.addColorStop(1, 'rgba(165, 98, 40, 0)');
       ctx.fillStyle = sg;
-      ctx.beginPath();
-      ctx.arc(G.storm.x, G.storm.y, G.storm.radius, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = 'rgba(255, 240, 210, 0.85)';
-      ctx.font = 'bold 12px Segoe UI';
-      ctx.textAlign = 'center';
-      ctx.fillText('HOMOKVIHAR', G.storm.x, G.storm.y);
+      ctx.beginPath(); ctx.arc(G.storm.x, G.storm.y, G.storm.radius, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,240,210,0.88)';
+      ctx.font = 'bold 14px Segoe UI'; ctx.textAlign = 'center';
+      ctx.fillText('CORIOLIS VIHAR', G.storm.x, G.storm.y);
     }
 
-    // 6. Keretes kijelölés doboz
+    // 7. HÁBORÚ KÖDE (Fog of War simított réteg)
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(fowCanvas, 0, 0, WORLD_W, WORLD_H);
+
+    // 8. Keretes kijelölés (világkoordinátában)
     if (G.dragBox) {
       const b = G.dragBox;
       ctx.fillStyle = 'rgba(88, 230, 141, 0.14)';
       ctx.strokeStyle = '#58e68d';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.6 / G.cam.zoom;
       ctx.fillRect(b.x1, b.y1, b.x2 - b.x1, b.y2 - b.y1);
       ctx.strokeRect(b.x1, b.y1, b.x2 - b.x1, b.y2 - b.y1);
     }
+
+    ctx.restore();
+
+    // 9. Képernyő-térbeli lebegő homok/fűszerpor (hangulati réteg)
+    for (const d of ambientDust) {
+      ctx.fillStyle = d.isSpice ? `rgba(224, 130, 255, ${d.alpha})` : `rgba(255, 228, 186, ${d.alpha})`;
+      ctx.fillRect(d.x, d.y, d.size, d.size);
+    }
+
+    // 10. Minitérkép frissítése
+    renderMinimap();
   }
 
   function drawHub(r) {
     ctx.save();
     ctx.translate(r.x, r.y);
 
-    // Sziklás alapzat
-    ctx.fillStyle = 'rgba(42, 28, 18, 0.55)';
-    ctx.beginPath();
-    ctx.arc(0, 0, r.isBase ? 28 : 19, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.fillStyle = 'rgba(42, 28, 18, 0.58)';
+    ctx.beginPath(); ctx.arc(0, 0, r.isBase ? 32 : 21, 0, Math.PI * 2); ctx.fill();
 
-    // Főváros vagy Falu ikon
     const col = r.owner === 'player' ? '#2ecc71' : r.owner === 'ai' ? '#e74c3c' : '#d8c3a5';
-    ctx.fillStyle = '#1f1610';
-    ctx.strokeStyle = col;
-    ctx.lineWidth = r.isBase ? 3 : 2.2;
+    ctx.fillStyle = '#1f1610'; ctx.strokeStyle = col; ctx.lineWidth = r.isBase ? 3.2 : 2.2;
 
     if (r.isBase) {
-      // Erődített főváros hatszög
       ctx.beginPath();
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2 - Math.PI / 6;
-        const px = Math.cos(a) * 22, py = Math.sin(a) * 22;
+        const px = Math.cos(a) * 26, py = Math.sin(a) * 26;
         if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      ctx.closePath(); ctx.fill(); ctx.stroke();
 
-      // Főváros HP csík
-      ctx.fillStyle = 'rgba(0,0,0,0.75)';
-      ctx.fillRect(-26, -34, 52, 6);
-      ctx.fillStyle = col;
-      ctx.fillRect(-26, -34, 52 * (r.baseHp / r.maxBaseHp), 6);
-    } else {
-      ctx.beginPath();
-      ctx.arc(0, 0, 12, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Épület pöttyök a falu körül
+      // Fővárosi fejlesztés pöttyök
       for (let i = 0; i < 3; i++) {
-        const bx = -12 + i * 12;
-        ctx.fillStyle = i < r.buildings.length ? '#f1c40f' : 'rgba(255,255,255,0.2)';
-        ctx.fillRect(bx - 3, 15, 6, 4);
+        ctx.fillStyle = i < r.buildings.length ? '#38bdf8' : 'rgba(255,255,255,0.22)';
+        ctx.fillRect(-14 + i * 11, 20, 7, 4);
+      }
+
+      ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(-30, -39, 60, 6);
+      ctx.fillStyle = col; ctx.fillRect(-30, -39, 60 * (r.baseHp / r.maxBaseHp), 6);
+    } else {
+      ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      for (let i = 0; i < 3; i++) {
+        ctx.fillStyle = i < r.buildings.length ? '#f1c40f' : 'rgba(255,255,255,0.22)';
+        ctx.fillRect(-13 + i * 10, 17, 6, 4);
       }
     }
 
-    // Különlegesség jelvény
     const traitIcon = r.trait === 'spice' ? '✦' : r.trait === 'wind' ? '≈' : r.trait === 'plascrete' ? '■' : r.trait === 'ruins' ? '◈' : '★';
     ctx.fillStyle = r.trait === 'spice' ? '#e082ff' : r.trait === 'wind' ? '#38bdf8' : '#f1c40f';
-    ctx.font = r.isBase ? 'bold 16px Segoe UI' : 'bold 12px Segoe UI';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
+    ctx.font = r.isBase ? 'bold 18px Segoe UI' : 'bold 13px Segoe UI';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(traitIcon, 0, 1);
 
-    // Elfoglalási csík
     if (r.captureProgress > 0) {
-      ctx.fillStyle = 'rgba(0,0,0,0.75)';
-      ctx.fillRect(-24, -26, 48, 6);
+      ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(-26, -29, 52, 6);
       ctx.fillStyle = r.captureBy === 'player' ? '#58e68d' : '#ff6b6b';
-      ctx.fillRect(-24, -26, 48 * (r.captureProgress / 100), 6);
+      ctx.fillRect(-26, -29, 52 * (r.captureProgress / 100), 6);
     }
 
-    // Régió neve
-    ctx.font = '600 12px Segoe UI';
-    ctx.fillStyle = 'rgba(12, 8, 5, 0.78)';
-    const tw = ctx.measureText(r.name).width + 10;
-    ctx.fillRect(-tw / 2, 23, tw, 17);
-    ctx.fillStyle = '#f5e8d0';
-    ctx.fillText(r.name, 0, 32);
-
+    ctx.font = '600 13px Segoe UI';
+    const tw = ctx.measureText(r.name).width + 12;
+    ctx.fillStyle = 'rgba(12,8,5,0.8)'; ctx.fillRect(-tw / 2, 26, tw, 18);
+    ctx.fillStyle = '#f5e8d0'; ctx.fillText(r.name, 0, 35);
     ctx.restore();
   }
 
-  // --- HUD frissítés ---
+  function drawUnit(u) {
+    const def = UNIT_TYPES[u.type];
+    const isSel = G.selectedUnitIds.has(u.id);
+
+    if (isSel && Math.hypot(u.tx - u.x, u.ty - u.y) > 8) {
+      ctx.strokeStyle = def.isAir ? 'rgba(56, 189, 248, 0.55)' : 'rgba(88, 230, 141, 0.52)';
+      ctx.setLineDash([6, 5]); ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(u.x, u.y); ctx.lineTo(u.tx, u.ty); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    if (isSel) {
+      ctx.strokeStyle = def.isAir ? '#38bdf8' : '#fff59d';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(u.x, u.y, def.radius + 6, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    if (def.isAir) {
+      // ORNITOPTER: árnyék + csapkodó szárnyak
+      ctx.save();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+      ctx.beginPath(); ctx.ellipse(u.x + 12, u.y + 18, 12, 5, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.translate(u.x, u.y);
+      ctx.rotate(u.angle);
+      const flap = Math.sin(G.time * 36 + u.id) * 10;
+      ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(2, 0); ctx.lineTo(-4, -18 + flap * 0.4);
+      ctx.moveTo(2, 0); ctx.lineTo(-4, 18 - flap * 0.4);
+      ctx.moveTo(-3, 0); ctx.lineTo(-10, -14 - flap * 0.3);
+      ctx.moveTo(-3, 0); ctx.lineTo(-10, 14 + flap * 0.3);
+      ctx.stroke();
+
+      ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#0c2436'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.ellipse(0, 0, 11, 4.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    ctx.fillStyle = u.owner === 'player' ? def.color : u.owner === 'ai' ? def.aiColor : '#ccb085';
+    ctx.strokeStyle = '#120c08'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    if (u.type === 'vanguard') {
+      ctx.rect(u.x - def.radius, u.y - def.radius, def.radius * 2, def.radius * 2);
+    } else if (u.type === 'marksman') {
+      ctx.moveTo(u.x, u.y - def.radius - 2);
+      ctx.lineTo(u.x + def.radius + 2, u.y + def.radius);
+      ctx.lineTo(u.x - def.radius - 2, u.y + def.radius);
+      ctx.closePath();
+    } else if (u.type === 'fedaykin') {
+      ctx.moveTo(u.x, u.y - def.radius - 2);
+      ctx.lineTo(u.x + def.radius + 2, u.y);
+      ctx.lineTo(u.x, u.y + def.radius + 2);
+      ctx.lineTo(u.x - def.radius - 2, u.y);
+      ctx.closePath();
+    } else {
+      ctx.arc(u.x, u.y, def.radius, 0, Math.PI * 2);
+    }
+    ctx.fill(); ctx.stroke();
+
+    // HP + Készlet csík
+    const bw = 24;
+    ctx.fillStyle = 'rgba(0,0,0,0.68)';
+    ctx.fillRect(u.x - bw / 2, u.y - def.radius - 10, bw, 4);
+    ctx.fillStyle = u.owner === 'player' ? (def.isLocal ? '#a3e635' : '#2ecc71') : u.owner === 'ai' ? '#ff5252' : '#f1c40f';
+    ctx.fillRect(u.x - bw / 2, u.y - def.radius - 10, bw * Math.max(0, u.hp / u.maxHp), 4);
+
+    if (u.owner === 'player' && !def.isLocal) {
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(u.x - bw / 2, u.y - def.radius - 5.5, bw * (u.supply / 100), 2);
+    }
+  }
+
+  function renderMinimap() {
+    const mw = miniCanvas.width, mh = miniCanvas.height;
+    const sx = mw / WORLD_W, sy = mh / WORLD_H;
+
+    miniCtx.fillStyle = '#7b4c26';
+    miniCtx.fillRect(0, 0, mw, mh);
+
+    // Régiók a minitérképen
+    for (const r of G.regions) {
+      if (!isPosExplored(r.x, r.y)) continue;
+      miniCtx.beginPath();
+      r.poly.forEach((p, idx) => {
+        if (idx === 0) miniCtx.moveTo(p.x * sx, p.y * sy);
+        else miniCtx.lineTo(p.x * sx, p.y * sy);
+      });
+      miniCtx.closePath();
+      miniCtx.fillStyle = r.owner === 'player' ? 'rgba(46,204,113,0.45)' :
+                          r.owner === 'ai' ? 'rgba(231,76,60,0.48)' : 'rgba(180,128,74,0.35)';
+      miniCtx.fill();
+      miniCtx.strokeStyle = 'rgba(30,18,10,0.5)'; miniCtx.lineWidth = 0.8; miniCtx.stroke();
+
+      if (r.sietch && r.sietch.discovered) {
+        miniCtx.fillStyle = '#38bdf8';
+        miniCtx.fillRect(r.sietch.x * sx - 2, r.sietch.y * sy - 2, 4, 4);
+      }
+      if (r.trait === 'spice' && r.spicePos) {
+        miniCtx.fillStyle = '#d966ff';
+        miniCtx.fillRect(r.spicePos.x * sx - 1.5, r.spicePos.y * sy - 1.5, 3, 3);
+      }
+    }
+
+    // Egységek a minitérképen
+    for (const u of G.units) {
+      if (u.owner !== 'player' && !isPosVisible(u.x, u.y)) continue;
+      miniCtx.fillStyle = u.type === 'ornithopter' ? '#38bdf8' :
+                          u.owner === 'player' ? '#58e68d' :
+                          u.owner === 'ai' ? '#ff4757' : '#f1c40f';
+      miniCtx.fillRect(u.x * sx - 1.5, u.y * sy - 1.5, 3, 3);
+    }
+
+    // Vihar a minitérképen
+    if (G.storm.active) {
+      miniCtx.strokeStyle = 'rgba(255,205,120,0.85)';
+      miniCtx.lineWidth = 1.5;
+      miniCtx.beginPath();
+      miniCtx.arc(G.storm.x * sx, G.storm.y * sy, G.storm.radius * sx, 0, Math.PI * 2);
+      miniCtx.stroke();
+    }
+
+    // FoW a minitérképen
+    miniCtx.drawImage(fowCanvas, 0, 0, mw, mh);
+
+    // Kamera keret
+    const vw = (CW / G.cam.zoom) * sx;
+    const vh = (CH / G.cam.zoom) * sy;
+    const vx = G.cam.x * sx - vw / 2;
+    const vy = G.cam.y * sy - vh / 2;
+    miniCtx.strokeStyle = '#ffd166';
+    miniCtx.lineWidth = 1.6;
+    miniCtx.strokeRect(vx, vy, vw, vh);
+  }
+
+  // === HUD FRISSÍTÉS ===
   let uiTimer = 0;
   function updateHUD() {
     if (!G) return;
-    const p = G.player;
-    const r = p.rates;
+    const p = G.player, r = p.rates;
 
     document.getElementById('res-solari').textContent = Math.floor(p.solari);
     document.getElementById('rate-solari').textContent = (r.solari >= 0 ? '+' : '') + r.solari.toFixed(0);
@@ -2007,7 +2556,7 @@
 
     document.getElementById('res-authority').textContent = Math.floor(p.authority);
     document.getElementById('rate-authority').textContent = '+' + r.authority.toFixed(0);
-    document.getElementById('res-cp').textContent = `${countOwnerUnits('player')}/${p.cpMax}`;
+    document.getElementById('res-cp').textContent = `${countMainArmy('player')}/${p.cpMax}`;
 
     document.getElementById('heg-player').textContent = Math.floor(p.hegemony);
     document.getElementById('heg-ai').textContent = Math.floor(G.ai.hegemony);
@@ -2016,19 +2565,31 @@
 
     document.getElementById('day-counter').textContent = `${G.day}. nap`;
     document.getElementById('tax-amount').textContent = G.taxAmount;
-    document.getElementById('tax-timer').textContent = `${Math.max(0, G.taxDueDay - G.day)} nap`;
+    document.getElementById('tax-timer').textContent = `${Math.max(0, G.taxDueDay - G.day)}n`;
     document.getElementById('choam-rate').textContent = G.choamRate.toFixed(2);
+    document.getElementById('zoom-lbl').textContent = `${Math.round(G.cam.zoom * 100)}%`;
 
-    // Riasztási sáv frissítése
+    // Tech gomb felirat
+    const techBtn = document.getElementById('btn-tech');
+    if (p.activeTech) {
+      const tObj = TECHS.find(t => t.id === p.activeTech);
+      const pct = Math.min(99, Math.floor((p.techProgress / tObj.days) * 100));
+      techBtn.textContent = `⚗ ${tObj.name.slice(0, 12)}… ${pct}%`;
+    } else {
+      techBtn.textContent = p.techDone.length < TECHS.length ? `⚗ Tech-fa (${p.techDone.length}/12)` : '⚗ Tech kész!';
+    }
+
+    // Riasztási sáv
     const strip = document.getElementById('alert-strip');
     strip.innerHTML = '';
     for (const reg of G.regions) {
-      if (reg.wormTimer > 0 && (reg.owner === 'player' || G.units.some(u => u.owner === 'player' && getRegionAt(u.x, u.y) === reg.id))) {
+      if (reg.wormTimer > 0 && isPosVisible(reg.wormX, reg.wormY)) {
         const pill = document.createElement('button');
         pill.className = 'alert-pill worm';
-        pill.textContent = `⚠ FÉREGJELZÉS: ${reg.name} (${reg.wormTimer.toFixed(1)}s) — Kattints a mentéshez!`;
+        pill.textContent = `⚠ FÉREGJELZÉS: ${reg.name} (${reg.wormTimer.toFixed(1)}s) — Kattints!`;
         pill.onclick = () => {
           G.selectedRegionId = reg.id;
+          focusCameraOn(reg.wormX, reg.wormY);
           recallHarvester(reg.id);
           updateInspector();
         };
@@ -2038,15 +2599,29 @@
     if (G.storm.active) {
       const pill = document.createElement('div');
       pill.className = 'alert-pill';
-      pill.textContent = '🌪 Coriolis-homokvihar aktív a térképen';
+      pill.textContent = '🌪 Coriolis-homokvihar aktív';
       strip.appendChild(pill);
     }
 
-    // Toborzás gombok állapota
-    const cpFull = countOwnerUnits('player') >= p.cpMax;
+    // Toborzás gombok
+    const cpFull = countMainArmy('player') >= p.cpMax;
+    const orniCnt = countOrnithopters('player');
     document.getElementById('rec-trooper').disabled = cpFull || p.solari < UNIT_TYPES.trooper.cost;
     document.getElementById('rec-marksman').disabled = cpFull || p.solari < UNIT_TYPES.marksman.cost;
     document.getElementById('rec-vanguard').disabled = cpFull || p.solari < UNIT_TYPES.vanguard.cost;
+    document.getElementById('rec-orni').disabled = orniCnt >= p.orniMax || p.solari < UNIT_TYPES.ornithopter.cost;
+    document.getElementById('orni-cost-lbl').textContent = `100 Sol (${orniCnt}/${p.orniMax})`;
+
+    const fedBtn = document.getElementById('rec-fedaykin');
+    const recBar = document.getElementById('recruit-bar');
+    if (hasFremenAlly()) {
+      fedBtn.style.display = 'flex';
+      recBar.classList.add('five');
+      fedBtn.disabled = cpFull || p.solari < UNIT_TYPES.fedaykin.cost;
+    } else {
+      fedBtn.style.display = 'none';
+      recBar.classList.remove('five');
+    }
 
     updateSelectedUnitsUI();
   }
@@ -2056,66 +2631,118 @@
     const r = G.regions[G.selectedRegionId];
     if (!r) return;
 
-    document.getElementById('reg-title').textContent = r.name;
+    const explored = isPosExplored(r.x, r.y);
+    const titleEl = document.getElementById('reg-title');
     const ownEl = document.getElementById('reg-owner');
+    const traitEl = document.getElementById('reg-trait');
+    const statsEl = document.getElementById('reg-stats');
+    const specBox = document.getElementById('reg-special-controls');
+    const bGrid = document.getElementById('reg-buildings');
+    const actRow = document.getElementById('reg-actions');
+
+    specBox.innerHTML = ''; bGrid.innerHTML = ''; actRow.innerHTML = '';
+
+    if (!explored) {
+      titleEl.textContent = 'Ismeretlen szektor';
+      ownEl.className = 'owner-tag owner-unknown';
+      ownEl.textContent = 'Köd fedi';
+      traitEl.textContent = 'Küldj ide Ornitoptert a felderítéshez!';
+      statsEl.textContent = '—';
+      return;
+    }
+
+    titleEl.textContent = r.name;
     ownEl.className = 'owner-tag ' + (r.owner === 'player' ? 'owner-player' : r.owner === 'ai' ? 'owner-ai' : 'owner-neutral');
-    ownEl.textContent = r.owner === 'player' ? 'Atreides-ház' : r.owner === 'ai' ? 'Harkonnen-ház' : 'Semleges';
+    ownEl.textContent = r.owner === 'player' ? 'Atreides' : r.owner === 'ai' ? 'Harkonnen' : 'Semleges';
 
     const traitNames = {
-      base: 'Főváros (védelmi ágyúk)',
+      base: 'Főváros (3 főépület + védelmi ágyúk)',
       spice: 'Fűszermező (Finomító építhető)',
       wind: 'Erős szelek (+11 Víz Szélcsapdával)',
       plascrete: 'Plaszkrét lelőhely (+5/+14)',
-      ruins: 'Ősi romok (+2 Tekintély, +25 Heg)'
+      ruins: 'Ősi romok (+2 Tekintély, +24 Heg)'
     };
-    document.getElementById('reg-trait').textContent = traitNames[r.trait] || '';
+    traitEl.textContent = traitNames[r.trait] || '';
 
-    const militiaCnt = countMilitiaInRegion(r.id);
+    const militiaCnt = countNeutralMilitia(r.id);
+    const localMil = countLocalMilitia(r.id, r.owner);
     if (r.isBase) {
-      document.getElementById('reg-stats').textContent = `Erőd HP: ${Math.ceil(r.baseHp)} / ${r.maxBaseHp}`;
+      statsEl.textContent = `Erőd HP: ${Math.ceil(r.baseHp)}/${r.maxBaseHp}`;
     } else if (r.owner === 'neutral') {
-      document.getElementById('reg-stats').textContent = militiaCnt > 0 ? `Védő milícia: ${militiaCnt} osztag` : 'Tiszta — Annektálható!';
+      statsEl.textContent = militiaCnt > 0 ? `Milícia: ${militiaCnt}` : 'Tiszta — Annektálható!';
     } else {
-      document.getElementById('reg-stats').textContent = `Épületek: ${r.buildings.length} / 3`;
+      statsEl.textContent = `Épület: ${r.buildings.length}/3 · Milícia: ${localMil}/3`;
     }
 
-    // Betakarító vezérlők
-    const harvBox = document.getElementById('harvester-controls');
-    harvBox.innerHTML = '';
+    // Speciális vezérlők: Betakarító + Falu Milícia + Fremen Sietch diplomácia
+    if (r.owner === 'player' && !r.isBase) {
+      const mBtn = document.createElement('button');
+      mBtn.className = 'btn-sm';
+      mBtn.textContent = `+ Falu Milícia (${localMil}/3 · 65 Sol)`;
+      mBtn.disabled = localMil >= 3 || G.player.solari < 65;
+      mBtn.onclick = () => hireVillageMilitia(r.id, 'player');
+      specBox.appendChild(mBtn);
+    }
+
     if (r.owner === 'player' && r.harvester) {
       const h = r.harvester;
-      const row = document.createElement('div');
-      row.style.cssText = 'display:flex; gap:6px; align-items:center; flex-wrap:wrap;';
       if (h.destroyed) {
         const btn = document.createElement('button');
         btn.className = 'btn-warn';
-        btn.textContent = 'Új betakarító (130 Solari, 40 Plaszkrét)';
+        btn.textContent = 'Új betakarító (130S, 40P)';
         btn.disabled = G.player.solari < 130 || G.player.plascrete < 40;
         btn.onclick = () => rebuildHarvester(r.id);
-        row.appendChild(btn);
+        specBox.appendChild(btn);
       } else {
         const btnRec = document.createElement('button');
         btnRec.className = 'btn-warn';
-        btnRec.textContent = h.recalled ? `Visszatér: ${h.recallTimer.toFixed(0)}s` : 'Betakarító mentése (R)';
+        btnRec.textContent = h.recalled ? `Visszatér: ${h.recallTimer.toFixed(0)}s` : 'Mentés (R)';
         btnRec.disabled = h.recalled;
         btnRec.onclick = () => recallHarvester(r.id);
-        row.appendChild(btnRec);
+        specBox.appendChild(btnRec);
 
         const btnAuto = document.createElement('button');
         btnAuto.className = 'btn-sm' + (h.autoRecall ? ' active' : '');
-        btnAuto.textContent = h.autoRecall ? 'Automata mentés: BE (12 Fűszer)' : 'Automata mentés: KI (16 Fűszer)';
+        btnAuto.textContent = h.autoRecall ? 'Auto: BE' : 'Auto: KI';
+        btnAuto.title = 'Automata szállítógépes féregmentés';
         btnAuto.onclick = () => { h.autoRecall = !h.autoRecall; updateInspector(); };
-        row.appendChild(btnAuto);
+        specBox.appendChild(btnAuto);
       }
-      harvBox.appendChild(row);
     }
 
-    // Épület rács
-    const bGrid = document.getElementById('reg-buildings');
-    bGrid.innerHTML = '';
-    if (r.owner === 'player' && !r.isBase) {
-      for (const [key, b] of Object.entries(BUILDINGS)) {
-        if (b.reqSpice && r.trait !== 'spice') continue;
+    // Fremen Sietch diplomácia (ha felfedezett)
+    if (r.sietch && r.sietch.discovered) {
+      const s = r.sietch;
+      const tBtn = document.createElement('button');
+      tBtn.className = 'btn-fremen';
+      tBtn.textContent = s.tradeActive ? `✓ ${s.name} Vízegyezmény` : `${s.name}: Vízegyezmény (-4 Víz)`;
+      tBtn.title = '-4 Vízért cserébe +20 Solari, +6 Fűszer, +40 Hegemónia/nap';
+      tBtn.onclick = () => toggleSietchTrade(r.id);
+      specBox.appendChild(tBtn);
+
+      if (!s.allied) {
+        const mult = hasTech('des_3') ? 0.7 : 1.0;
+        const aCost = Math.round(110 * mult), sCost = Math.round(150 * mult);
+        const aBtn = document.createElement('button');
+        aBtn.className = 'btn-fremen';
+        aBtn.textContent = `Szövetség (${aCost} Tek, ${sCost} Sol)`;
+        aBtn.title = 'Feloldja a Fremen Fedaykin elit osztagot (+750 Heg)';
+        aBtn.disabled = G.player.authority < aCost || G.player.solari < sCost;
+        aBtn.onclick = () => allySietch(r.id);
+        specBox.appendChild(aBtn);
+      } else {
+        const tag = document.createElement('span');
+        tag.style.cssText = 'color:#00d2d3; font-weight:700; font-size:0.85em;';
+        tag.textContent = '★ Fremen Szövetséges';
+        specBox.appendChild(tag);
+      }
+    }
+
+    // Épületek (Fővárosi VAGY Falu épületek)
+    if (r.owner === 'player') {
+      const catalog = r.isBase ? CAPITAL_BUILDINGS : BUILDINGS;
+      for (const [key, b] of Object.entries(catalog)) {
+        if (!r.isBase && b.reqSpice && r.trait !== 'spice') continue;
         const built = r.buildings.includes(key);
         const btn = document.createElement('button');
         btn.className = 'b-btn' + (built ? ' built' : '');
@@ -2127,19 +2754,17 @@
       }
     }
 
-    // Művelet gombok (Annektálás / Infó)
-    const actRow = document.getElementById('reg-actions');
-    actRow.innerHTML = '';
+    // Alsó akciósor
     if (r.owner === 'neutral') {
-      const cost = 55 + G.regions.filter(x => x.owner === 'player').length * 10;
-      const adj = isAdjacentToOwner(r.id, 'player') || G.units.some(u => u.owner === 'player' && getRegionAt(u.x, u.y) === r.id);
+      const cost = getAnnexCost('player');
+      const adj = isAdjacentToOwner(r.id, 'player') || G.units.some(u => u.owner === 'player' && !UNIT_TYPES[u.type].isAir && getRegionAt(u.x, u.y) === r.id);
       const btn = document.createElement('button');
       btn.className = 'btn-primary';
       if (militiaCnt > 0) {
-        btn.textContent = `Tisztítsd meg a milíciát (${militiaCnt}) az annektáláshoz`;
+        btn.textContent = `Tisztítsd meg a milíciát (${militiaCnt})`;
         btn.disabled = true;
       } else if (!adj) {
-        btn.textContent = 'Szomszédos terület vagy jelenlévő egység szükséges';
+        btn.textContent = 'Szomszédos tartomány vagy földi egység kell';
         btn.disabled = true;
       } else {
         btn.textContent = `Tartomány annektálása (${cost} Tekintély)`;
@@ -2148,15 +2773,7 @@
       }
       actRow.appendChild(btn);
     } else if (r.owner === 'ai') {
-      const info = document.createElement('span');
-      info.style.color = '#ff9f9f';
-      info.textContent = r.isBase ? 'Pusztítsd el Carthag erődjét az azonnali katonai győzelemhez!' : 'Küldj egységeket a falu központjába az elfoglaláshoz!';
-      actRow.appendChild(info);
-    } else if (r.isBase) {
-      const info = document.createElement('span');
-      info.style.color = 'var(--text-muted)';
-      info.textContent = 'Arrakeen alapbevétele: +26 Solari, +12 Plaszkrét, +7 Tekintély, +15 Víz.';
-      actRow.appendChild(info);
+      actRow.innerHTML = `<span style="color:#ff9f9f">${r.isBase ? 'Rombold le Carthag erődjét a katonai győzelemhez!' : 'Tisztítsd meg a védőket és foglalj helyet a falu központjában!'}</span>`;
     }
   }
 
@@ -2164,24 +2781,40 @@
     const box = document.getElementById('selected-units-box');
     const selected = G.units.filter(u => u.owner === 'player' && G.selectedUnitIds.has(u.id));
     if (selected.length === 0) {
-      box.innerHTML = '<span style="color:var(--text-muted); font-size:0.86em">Nincs kijelölt egység. Kattints egy zöld egységre, húzz keretet, vagy nyomd meg az <b>A</b> gombot.</span>';
+      box.innerHTML = '<span style="color:var(--text-muted); font-size:0.85em">Bal klikk/keret: kijelölés · Jobb klikk: parancs · <b>O</b>: Ornitopter</span>';
       return;
     }
     box.innerHTML = '';
     for (const u of selected) {
       const def = UNIT_TYPES[u.type];
       const card = document.createElement('div');
-      card.className = 'unit-card';
-      card.innerHTML = `
-        <div class="unit-card-title"><span>${def.name}</span><span>${Math.ceil(u.hp)}</span></div>
-        <div class="mini-bar"><div class="mini-hp" style="width:${(u.hp / u.maxHp) * 100}%"></div></div>
-        <div class="mini-bar"><div class="mini-sup" style="width:${u.supply}%"></div></div>
-      `;
-      card.onclick = () => {
-        G.selectedUnitIds.clear();
-        G.selectedUnitIds.add(u.id);
-        updateSelectedUnitsUI();
-      };
+      card.className = 'unit-card' + (def.isAir ? ' orni' : u.type === 'fedaykin' ? ' fremen' : '');
+      if (def.isAir) {
+        card.innerHTML = `
+          <div class="unit-card-title"><span style="color:#38bdf8">${def.name}</span><span>✈</span></div>
+          <button class="btn-sm ${u.autoScout ? 'active' : ''}" style="margin-top:3px; width:100%; font-size:0.78em; padding:1px 4px;">
+            ${u.autoScout ? 'Auto felderítés: BE' : 'Auto felderítés: KI'}
+          </button>
+        `;
+        card.querySelector('button').onclick = (ev) => {
+          ev.stopPropagation();
+          u.autoScout = !u.autoScout;
+          sfx.click();
+          updateSelectedUnitsUI();
+        };
+      } else {
+        card.innerHTML = `
+          <div class="unit-card-title"><span>${def.name}</span><span>${Math.ceil(u.hp)}</span></div>
+          <div class="mini-bar"><div class="mini-hp" style="width:${(u.hp / u.maxHp) * 100}%"></div></div>
+          <div class="mini-bar"><div class="mini-sup" style="width:${u.supply}%"></div></div>
+        `;
+        card.onclick = () => {
+          G.selectedUnitIds.clear();
+          G.selectedUnitIds.add(u.id);
+          focusCameraOn(u.x, u.y);
+          updateSelectedUnitsUI();
+        };
+      }
       box.appendChild(card);
     }
   }
@@ -2192,10 +2825,12 @@
     for (const item of G.logs) {
       const div = document.createElement('div');
       div.className = 'log-entry ' + (item.cls || '');
-      div.textContent = `[${item.day}. nap] ${item.text}`;
+      div.textContent = `[${item.day}n] ${item.text}`;
       if (item.focusRegionId !== null && item.focusRegionId !== undefined) {
         div.onclick = () => {
-          G.selectedRegionId = item.focusRegionId;
+          const r = G.regions[item.focusRegionId];
+          G.selectedRegionId = r.id;
+          focusCameraOn(r.x, r.y);
           updateInspector();
         };
       }
@@ -2203,84 +2838,114 @@
     }
   }
 
-  // --- Egér és billentyűzet kezelés ---
-  function getCanvasPos(e) {
+  // === INPUT KEZELÉS (EGÉR, ZOOM, MINITÉRKÉP, BILLENTYŰZET) ===
+  function getCanvasScreenPos(e) {
     const rect = canvas.getBoundingClientRect();
     return {
-      x: (e.clientX - rect.left) * (W / rect.width),
-      y: (e.clientY - rect.top) * (H / rect.height)
+      x: (e.clientX - rect.left) * (CW / rect.width),
+      y: (e.clientY - rect.top) * (CH / rect.height)
     };
   }
 
   canvas.addEventListener('contextmenu', e => e.preventDefault());
 
-  canvas.addEventListener('mousedown', e => {
+  canvas.addEventListener('wheel', e => {
     if (!G || G.ended) return;
-    const pos = getCanvasPos(e);
+    e.preventDefault();
+    const sp = getCanvasScreenPos(e);
+    const before = screenToWorld(sp.x, sp.y);
+    const factor = e.deltaY < 0 ? 1.12 : 0.89;
+    G.cam.zoom = Math.max(0.667, Math.min(1.75, G.cam.zoom * factor));
+    const after = screenToWorld(sp.x, sp.y);
+    G.cam.x += before.x - after.x;
+    G.cam.y += before.y - after.y;
+    clampCamera();
+  }, { passive: false });
+
+  canvas.addEventListener('mousedown', e => {
+    ensureAudio();
+    if (!G || G.ended) return;
+    const sp = getCanvasScreenPos(e);
+    const wp = screenToWorld(sp.x, sp.y);
+
+    if (e.button === 1) {
+      e.preventDefault();
+      panDrag = { sx: sp.x, sy: sp.y, cx: G.cam.x, cy: G.cam.y };
+      return;
+    }
 
     if (e.button === 0) {
-      G.dragBox = { x1: pos.x, y1: pos.y, x2: pos.x, y2: pos.y };
+      G.dragBox = { x1: wp.x, y1: wp.y, x2: wp.x, y2: wp.y };
     } else if (e.button === 2) {
-      // Jobb klikk parancs a kijelölt egységeknek
       const sel = G.units.filter(u => u.owner === 'player' && G.selectedUnitIds.has(u.id));
       if (sel.length === 0) return;
 
-      const clickedEnemy = G.units.find(u => u.owner !== 'player' && Math.hypot(u.x - pos.x, u.y - pos.y) < 24);
+      const clickedEnemy = G.units.find(u => u.owner !== 'player' && !UNIT_TYPES[u.type].isAir && isPosVisible(u.x, u.y) && Math.hypot(u.x - wp.x, u.y - wp.y) < 26);
       sel.forEach((u, idx) => {
-        if (clickedEnemy) {
+        if (UNIT_TYPES[u.type].isAir) {
+          u.autoScout = false;
+          u.tx = Math.max(50, Math.min(WORLD_W - 50, wp.x));
+          u.ty = Math.max(50, Math.min(WORLD_H - 50, wp.y));
+        } else if (clickedEnemy) {
           u.targetUnitId = clickedEnemy.id;
-          u.tx = clickedEnemy.x;
-          u.ty = clickedEnemy.y;
+          u.tx = clickedEnemy.x; u.ty = clickedEnemy.y;
         } else {
           u.targetUnitId = null;
           const cols = Math.ceil(Math.sqrt(sel.length));
-          const ox = ((idx % cols) - (cols - 1) / 2) * 24;
-          const oy = (Math.floor(idx / cols) - Math.floor((sel.length - 1) / cols) / 2) * 24;
-          u.tx = Math.max(40, Math.min(W - 40, pos.x + ox));
-          u.ty = Math.max(70, Math.min(650, pos.y + oy));
+          const ox = ((idx % cols) - (cols - 1) / 2) * 26;
+          const oy = (Math.floor(idx / cols) - Math.floor((sel.length - 1) / cols) / 2) * 26;
+          u.tx = Math.max(45, Math.min(WORLD_W - 45, wp.x + ox));
+          u.ty = Math.max(45, Math.min(WORLD_H - 45, wp.y + oy));
         }
       });
       sfx.order();
-      G.effects.push({
-        type: 'ring',
-        x: pos.x, y: pos.y, r: 4, maxR: 26,
-        color: clickedEnemy ? '#ff6b6b' : '#58e68d',
-        life: 0.4, maxLife: 0.4
-      });
+      G.effects.push({ type: 'ring', x: wp.x, y: wp.y, r: 5, maxR: 28, color: clickedEnemy ? '#ff6b6b' : '#58e68d', life: 0.4, maxLife: 0.4 });
+      updateSelectedUnitsUI();
     }
   });
 
-  canvas.addEventListener('mousemove', e => {
+  window.addEventListener('mousemove', e => {
     if (!G) return;
-    const pos = getCanvasPos(e);
-    G.hoverRegionId = getRegionAt(pos.x, pos.y);
+    if (minimapDragging) {
+      moveCamFromMinimap(e);
+      return;
+    }
+    const sp = getCanvasScreenPos(e);
+    if (panDrag) {
+      G.cam.x = panDrag.cx - (sp.x - panDrag.sx) / G.cam.zoom;
+      G.cam.y = panDrag.cy - (sp.y - panDrag.sy) / G.cam.zoom;
+      clampCamera();
+      return;
+    }
+    const wp = screenToWorld(sp.x, sp.y);
+    G.hoverRegionId = getRegionAt(wp.x, wp.y);
     if (G.dragBox) {
-      G.dragBox.x2 = pos.x;
-      G.dragBox.y2 = pos.y;
+      G.dragBox.x2 = wp.x;
+      G.dragBox.y2 = wp.y;
     }
   });
 
   window.addEventListener('mouseup', e => {
+    if (minimapDragging) { minimapDragging = false; return; }
+    if (e.button === 1 && panDrag) { panDrag = null; return; }
     if (!G || e.button !== 0 || !G.dragBox) return;
+
     const b = G.dragBox;
     G.dragBox = null;
-
     const minX = Math.min(b.x1, b.x2), maxX = Math.max(b.x1, b.x2);
     const minY = Math.min(b.y1, b.y2), maxY = Math.max(b.y1, b.y2);
 
-    if (maxX - minX > 12 || maxY - minY > 12) {
-      // Keretes kijelölés
+    if (maxX - minX > 14 || maxY - minY > 14) {
       if (!e.shiftKey) G.selectedUnitIds.clear();
       for (const u of G.units) {
-        if (u.owner === 'player' && u.x >= minX && u.x <= maxX && u.y >= minY && u.y <= maxY) {
+        if (u.owner === 'player' && u.type !== 'village_militia' && u.x >= minX && u.x <= maxX && u.y >= minY && u.y <= maxY) {
           G.selectedUnitIds.add(u.id);
         }
       }
       sfx.click();
       updateSelectedUnitsUI();
     } else {
-      // Egyszerű kattintás
-      const clickedUnit = G.units.find(u => u.owner === 'player' && Math.hypot(u.x - b.x1, u.y - b.y1) < 18);
+      const clickedUnit = G.units.find(u => u.owner === 'player' && u.type !== 'village_militia' && Math.hypot(u.x - b.x1, u.y - b.y1) < 22);
       if (clickedUnit) {
         if (!e.shiftKey) G.selectedUnitIds.clear();
         G.selectedUnitIds.add(clickedUnit.id);
@@ -2294,36 +2959,77 @@
     }
   });
 
-  window.addEventListener('keydown', e => {
-    if (!G || G.ended) return;
-    if (e.code === 'Space') {
-      e.preventDefault();
-      setSpeed(G.speed === 0 ? 1 : 0);
-    } else if (e.key === '1') setSpeed(1);
-    else if (e.key === '2') setSpeed(2);
-    else if (e.key === '3') setSpeed(3);
-    else if (e.key.toLowerCase() === 'a') selectAllUnits();
-    else if (e.key.toLowerCase() === 'r') recallAllThreatened();
+  // Minitérkép interakció
+  function moveCamFromMinimap(e) {
+    if (!G) return;
+    const rect = miniCanvas.getBoundingClientRect();
+    const rx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const ry = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    G.cam.x = rx * WORLD_W;
+    G.cam.y = ry * WORLD_H;
+    clampCamera();
+  }
+
+  miniCanvas.addEventListener('mousedown', e => {
+    if (e.button !== 0 || !G) return;
+    minimapDragging = true;
+    moveCamFromMinimap(e);
   });
 
-  function selectAllUnits() {
+  // Billentyűzet
+  window.addEventListener('keydown', e => {
+    keysHeld.add(e.code);
+    if (!G || G.ended) return;
+
+    if (e.code === 'Space') { e.preventDefault(); setSpeed(G.speed === 0 ? 1 : 0); }
+    else if (e.key === '1') setSpeed(1);
+    else if (e.key === '2') setSpeed(2);
+    else if (e.key === '3') setSpeed(3);
+    else if (e.key.toLowerCase() === 't') toggleTechModal();
+    else if (e.key === 'Escape') document.getElementById('tech-modal').classList.add('hidden');
+    else if (e.key.toLowerCase() === 'a') selectAllCombatUnits();
+    else if (e.key.toLowerCase() === 'o') selectOrnithopters();
+    else if (e.key.toLowerCase() === 'r') recallAllThreatened();
+    else if (e.key.toLowerCase() === 'h') { focusCameraOn(G.regions[0].x, G.regions[0].y); G.selectedRegionId = 0; updateInspector(); }
+  });
+  window.addEventListener('keyup', e => keysHeld.delete(e.code));
+
+  function toggleTechModal() {
+    const m = document.getElementById('tech-modal');
+    const opening = m.classList.contains('hidden');
+    m.classList.toggle('hidden');
+    if (opening) renderTechModal();
+  }
+
+  function selectAllCombatUnits() {
     G.selectedUnitIds.clear();
     for (const u of G.units) {
-      if (u.owner === 'player') G.selectedUnitIds.add(u.id);
+      if (u.owner === 'player' && u.type !== 'village_militia' && u.type !== 'ornithopter') G.selectedUnitIds.add(u.id);
     }
-    sfx.click();
-    updateSelectedUnitsUI();
+    sfx.click(); updateSelectedUnitsUI();
+  }
+
+  function selectOrnithopters() {
+    G.selectedUnitIds.clear();
+    let first = null;
+    for (const u of G.units) {
+      if (u.owner === 'player' && u.type === 'ornithopter') {
+        G.selectedUnitIds.add(u.id);
+        if (!first) first = u;
+      }
+    }
+    if (first) focusCameraOn(first.x, first.y);
+    sfx.click(); updateSelectedUnitsUI();
   }
 
   function recallAllThreatened() {
-    let recalledAny = false;
+    let any = false;
     for (const r of G.regions) {
       if (r.owner === 'player' && r.harvester && !r.harvester.recalled && !r.harvester.destroyed && r.wormTimer > 0) {
-        recallHarvester(r.id);
-        recalledAny = true;
+        recallHarvester(r.id); any = true;
       }
     }
-    if (!recalledAny) {
+    if (!any) {
       const selR = G.regions[G.selectedRegionId];
       if (selR && selR.owner === 'player' && selR.harvester) recallHarvester(selR.id);
     }
@@ -2338,16 +3044,22 @@
     document.getElementById('btn-spd3').classList.toggle('active', spd === 3);
   }
 
-  // Gomb események
+  // UI Gomb események
   document.getElementById('btn-pause').onclick = () => setSpeed(G.speed === 0 ? 1 : 0);
   document.getElementById('btn-spd1').onclick = () => setSpeed(1);
   document.getElementById('btn-spd2').onclick = () => setSpeed(2);
   document.getElementById('btn-spd3').onclick = () => setSpeed(3);
+  document.getElementById('btn-save').onclick = () => saveGame(false);
+  document.getElementById('btn-tech').onclick = toggleTechModal;
+  document.getElementById('btn-close-tech').onclick = toggleTechModal;
+  document.getElementById('btn-sel-all').onclick = selectAllCombatUnits;
+  document.getElementById('btn-sel-orni').onclick = selectOrnithopters;
+
   document.getElementById('btn-mute').onclick = () => {
     muted = !muted;
     document.getElementById('btn-mute').textContent = muted ? '🔇' : '🔊';
+    if (windGain && audioCtx) windGain.gain.setTargetAtTime(muted ? 0 : 0.055, audioCtx.currentTime, 0.2);
   };
-  document.getElementById('btn-sel-all').onclick = selectAllUnits;
 
   document.getElementById('choam-slider').addEventListener('input', e => {
     if (!G) return;
@@ -2358,9 +3070,13 @@
   document.getElementById('rec-trooper').onclick = () => recruitUnit('trooper', 'player');
   document.getElementById('rec-marksman').onclick = () => recruitUnit('marksman', 'player');
   document.getElementById('rec-vanguard').onclick = () => recruitUnit('vanguard', 'player');
+  document.getElementById('rec-orni').onclick = () => recruitUnit('ornithopter', 'player');
+  document.getElementById('rec-fedaykin').onclick = () => recruitUnit('fedaykin', 'player');
 
   function startNewGame(diff) {
+    ensureAudio();
     G = createGameState(diff);
+    clampCamera();
     document.getElementById('start-modal').classList.add('hidden');
     document.getElementById('end-modal').classList.add('hidden');
     setSpeed(1);
@@ -2368,14 +3084,22 @@
     updateHUD();
   }
 
+  // Kezdőképernyő mentés ellenőrzése
+  if (hasSavedGame()) {
+    const cBtn = document.getElementById('btn-continue');
+    cBtn.style.display = 'inline-block';
+    cBtn.onclick = () => { ensureAudio(); loadGame(); };
+  }
+
   document.getElementById('start-normal').onclick = () => startNewGame('normal');
   document.getElementById('start-hard').onclick = () => startNewGame('hard');
   document.getElementById('btn-restart').onclick = () => {
     document.getElementById('end-modal').classList.add('hidden');
+    document.getElementById('btn-continue').style.display = hasSavedGame() ? 'inline-block' : 'none';
     document.getElementById('start-modal').classList.remove('hidden');
   };
 
-  // --- Fő játékciklus ---
+  // === FŐ CIKLUS ===
   let lastTime = performance.now();
   function loop(now) {
     const dt = Math.min((now - lastTime) / 1000, 0.05);
@@ -2385,13 +3109,13 @@
       step(dt);
       render();
       uiTimer += dt;
-      if (uiTimer >= 0.16) {
+      if (uiTimer >= 0.18) {
         uiTimer = 0;
         updateHUD();
         updateInspector();
       }
     } else {
-      ctx.drawImage(sandTex, 0, 0);
+      ctx.drawImage(sandTex, 0, 0, CW, CH);
     }
     requestAnimationFrame(loop);
   }
