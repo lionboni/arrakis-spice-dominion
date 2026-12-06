@@ -1029,10 +1029,24 @@
     return u;
   }
 
-  function addLog(state, text, cls = '', focusRegionId = null) {
-    state.logs.unshift({ day: state.day, text, cls, focusRegionId });
-    if (state.logs.length > 32) state.logs.pop();
-    renderLog();
+  function renderLog(state = G) {
+    if (!state) return;
+    const el = document.getElementById('event-log');
+    el.innerHTML = '';
+    for (const item of state.logs) {
+      const div = document.createElement('div');
+      div.className = 'log-entry ' + (item.cls || '');
+      div.textContent = `[${item.day}n] ${item.text}`;
+      if (item.focusRegionId !== null && item.focusRegionId !== undefined) {
+        div.onclick = () => {
+          const r = G.regions[item.focusRegionId];
+          G.selectedRegionId = r.id;
+          focusCameraOn(r.x, r.y);
+          updateInspector();
+        };
+      }
+      el.appendChild(div);
+    }
   }
 
   // === KAMERA ÉS KOORDINÁTA TRANSZFORMÁCIÓ ===
